@@ -158,7 +158,7 @@ By then, all **142 remote Addressables bundles** had been recovered and passed o
 
 - `L3` merged `shell.js`, the PWA manifest, `sw.js`, and `build_web_dist.cjs`. On Nov 10 we deployed the first public Cloudflare Workers (`game.fgowaltz.workers.dev` and `model.fgowaltz.workers.dev`).
 - `L4` exported 22 `.glb`/`.vrm` outfits, 125 `.vrma` motions, 8 stages, and the standalone viewer.
-- `L5-d` indexed a 1 h 50 min Android playthrough into `docs/footage-index.md` and `docs/ui-parity.md` (27 screens), then rebuilt screens from Unity prefabs and footage (original fonts, `LoadingWithLyrics`, `LoadingBlack`, Ready HUD, Results staging, Exhibition windows).
+- `L5-d` indexed a [1 h 50 min Android playthrough on YouTube](https://www.youtube.com/watch?v=-_Xro0S7S7w) into `docs/footage-index.md` and `docs/ui-parity.md` (27 screens), then rebuilt screens from Unity prefabs and footage (original fonts, `LoadingWithLyrics`, `LoadingBlack`, Ready HUD, Results staging, Exhibition windows).
 - `L5-a` fixed the 5 baseline verifier failures and swept all **45 quests / 89 chart modes** and **22 outfits** with zero page errors.
 
 <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; align-items:start; margin:1.25rem 0;">
@@ -172,7 +172,7 @@ By then, all **142 remote Addressables bundles** had been recovered and passed o
   </figure>
 </div>
 
-*Side-by-side checks against 2024 Android gameplay footage (`docs/images/compare-ready.png` and `compare-result.png`).*
+*Side-by-side checks against the [2024 Android gameplay recording on YouTube](https://www.youtube.com/watch?v=-_Xro0S7S7w) (`docs/images/compare-ready.png` and `compare-result.png`).*
 
 ### Stage 3 (Nov 13–18): Durable saves, offline Android, Dressing Room, and iOS media
 
