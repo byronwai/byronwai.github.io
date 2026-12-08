@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" width="980" height="560" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="560" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="36" font-size="18" font-weight="700" fill="#0f172a">FGO Waltz Offline — Overall System Architecture</text>
+  <text x="28" y="56" font-size="12.5" fill="#64748b">From recovered Android 1.2.2 Unity bundles to a zero-bundler JS + Three.js engine shipping on 3 targets</text>
+
+  <!-- Column 1: Local Sources & Offline Pipelines -->
+  <rect x="24" y="78" width="215" height="456" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="102" font-size="13" font-weight="700" fill="#334155">1. Local Sources (Git-Ignored)</text>
+
+  <rect x="38" y="118" width="187" height="68" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="50" y="138" font-size="12" font-weight="700" fill="#0f172a">Pristine 1.2.2 APK</text>
+  <text x="50" y="154" font-size="11" fill="#475569">Unity 2018.4, IL2CPP v24.1</text>
+  <text x="50" y="170" font-size="11" fill="#475569">sharedassets, UI prefabs</text>
+
+  <rect x="38" y="198" width="187" height="68" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="50" y="218" font-size="12" font-weight="700" fill="#0f172a">142 Recovered Bundles</text>
+  <text x="50" y="234" font-size="11" fill="#475569">Addressables (CRC verified)</text>
+  <text x="50" y="250" font-size="11" fill="#475569">Meshes, CRI audio, charts</text>
+
+  <rect x="38" y="278" width="187" height="58" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="50" y="298" font-size="12" font-weight="700" fill="#0f172a">Reference Footage</text>
+  <text x="50" y="314" font-size="11" fill="#475569">1h50m Android stream</text>
+  <text x="50" y="328" font-size="11" fill="#475569">27-screen UI parity index</text>
+
+  <rect x="38" y="356" width="187" height="162" rx="7" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="50" y="376" font-size="12" font-weight="700" fill="#1d4ed8">Offline Exporters (src/)</text>
+  <text x="50" y="394" font-size="11" fill="#1e3a8a">• UnityPy &amp; Unity 6 bakes</text>
+  <text x="50" y="410" font-size="11" fill="#1e3a8a">• 125 30fps motion JSONs</text>
+  <text x="50" y="426" font-size="11" fill="#1e3a8a">• Linear-space UI composites</text>
+  <text x="50" y="442" font-size="11" fill="#1e3a8a">• FFmpeg: 406 iOS .m4a/.mp4</text>
+  <text x="50" y="458" font-size="11" fill="#1e3a8a">• Blender 4.x → .glb / .vrm</text>
+  <text x="50" y="474" font-size="11" fill="#1e3a8a">• IL2CPP +5B metadata parser</text>
+  <text x="50" y="498" font-size="10.5" fill="#475569">Outputs → web/assets/ + dist/</text>
+
+  <!-- Arrow Col 1 -> Col 2 -->
+  <line x1="239" y1="306" x2="267" y2="306" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Column 2: Core Browser Runtime (web/) -->
+  <rect x="272" y="78" width="418" height="456" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="288" y="102" font-size="13" font-weight="700" fill="#1d4ed8">2. Core Runtime: web/ (No Bundler · 67 ES Modules · 13.6k LOC)</text>
+
+  <!-- Boot & Shell -->
+  <rect x="288" y="116" width="386" height="58" rx="7" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="300" y="135" font-size="12" font-weight="700" fill="#0f172a">Boot, Shell &amp; Persistence</text>
+  <text x="300" y="151" font-size="11" fill="#334155">index.html (import map) · app.js (1,707L) · shell.js · android-shell.js</text>
+  <text x="300" y="166" font-size="11" fill="#334155">save-store.js (schema v2, newest-wins) · save-editor.js · i18n.js (ja/en/zh-Hant)</text>
+
+  <!-- 3D & Rendering -->
+  <rect x="288" y="186" width="188" height="122" rx="7" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="300" y="206" font-size="12" font-weight="700" fill="#166534">3D &amp; Visuals (Three.js)</text>
+  <text x="300" y="224" font-size="11" fill="#14532d">• dancer.js (1,170L)</text>
+  <text x="300" y="240" font-size="11" fill="#14532d">• character-toon.js (NanoToon)</text>
+  <text x="300" y="256" font-size="11" fill="#14532d">• mesh-cloth / bone-cloth</text>
+  <text x="300" y="272" font-size="11" fill="#14532d">• stage-postprocess (DOF)</text>
+  <text x="300" y="288" font-size="11" fill="#14532d">• trick-effects / skill-effects</text>
+  <text x="300" y="302" font-size="10.5" fill="#475569">22 outfits · 9 stages · 125 motions</text>
+
+  <!-- Rhythm Engine -->
+  <rect x="486" y="186" width="188" height="122" rx="7" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="498" y="206" font-size="12" font-weight="700" fill="#92400e">Rhythm &amp; Audio Engine</text>
+  <text x="498" y="224" font-size="11" fill="#78350f">• engine.js &amp; note-judgement</text>
+  <text x="498" y="240" font-size="11" fill="#78350f">• dance-audio &amp; media-source</text>
+  <text x="498" y="256" font-size="11" fill="#78350f">• timing-calibration (WAV)</text>
+  <text x="498" y="272" font-size="11" fill="#78350f">• Unison, Trick, Master 連打</text>
+  <text x="498" y="288" font-size="11" fill="#78350f">• note-hits (1080×1920 cam)</text>
+  <text x="498" y="302" font-size="10.5" fill="#475569">23 songs · 45 quests · 46 charts</text>
+
+  <!-- Modes & UI -->
+  <rect x="288" y="320" width="386" height="96" rx="7" fill="#faf5ff" stroke="#d8b4fe"/>
+  <text x="300" y="340" font-size="12" font-weight="700" fill="#6b21a8">Game Modes &amp; Recovered Original UI</text>
+  <text x="300" y="358" font-size="11" fill="#581c87">• Promenade, Exhibition (44 mixes), Free Play, Tutorial, Story (28 scenes), Ending</text>
+  <text x="300" y="374" font-size="11" fill="#581c87">• wardrobe.js (976L): Dressing Room — 24 outfits, 9 stages, 125 motions, orbit cam</text>
+  <text x="300" y="390" font-size="11" fill="#581c87">• ar.js + ar-marker.js + ar-ui.js: WebXR floor detection &amp; MindAR printed marker</text>
+  <text x="300" y="406" font-size="11" fill="#581c87">• loading-screen.js, ready-hud.js, exhibition-ui.js, original-ui.css (FOT-Skip / TsukuMin)</text>
+
+  <!-- Assets box -->
+  <rect x="288" y="428" width="386" height="90" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="300" y="448" font-size="12" font-weight="700" fill="#0f172a">web/assets/ (2,510 files · 877.7 MiB)</text>
+  <text x="300" y="466" font-size="11" fill="#334155">• 36 FBX models/stages (largest: Bnd023.fbx @ 23.12 MiB) + 950 PNG/JPG</text>
+  <text x="300" y="482" font-size="11" fill="#334155">• 395 Ogg Opus + 395 AAC .m4a + 11 WebM VP9 + 11 H.264 .mp4</text>
+  <text x="300" y="498" font-size="11" fill="#334155">• 10 WOFF2 font subsets · 125 motion JSONs · catalog &amp; locale JSONs</text>
+
+  <!-- Arrows Col 2 -> Col 3 -->
+  <line x1="690" y1="168" x2="725" y2="168" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <line x1="690" y1="322" x2="725" y2="322" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 225 466 L 252 466 L 252 546 L 708 546 L 708 468 L 725 468" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+  <!-- Column 3: 3 Shipping Deliverables -->
+  <rect x="730" y="78" width="226" height="456" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="746" y="102" font-size="13" font-weight="700" fill="#334155">3. Shipping Targets</text>
+
+  <!-- Target 1: Game Worker -->
+  <rect x="744" y="116" width="198" height="128" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="756" y="136" font-size="12" font-weight="700" fill="#9a3412">Cloudflare Worker (Game)</text>
+  <text x="756" y="152" font-size="10.5" font-weight="600" fill="#c2410c">game.fgowaltz.workers.dev</text>
+  <text x="756" y="170" font-size="11" fill="#431407">• Assets-only (no server JS)</text>
+  <text x="756" y="186" font-size="11" fill="#431407">• esbuild 0.28.2 (-39.6% JS)</text>
+  <text x="756" y="202" font-size="11" fill="#431407">• PWA + sw.js on-demand cache</text>
+  <text x="756" y="218" font-size="11" fill="#431407">• Local 206 byte-range slicing</text>
+  <text x="756" y="234" font-size="10.5" fill="#7c2d12">2,510 files · GitHub Actions CI</text>
+
+  <!-- Target 2: Android APK -->
+  <rect x="744" y="258" width="198" height="128" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="756" y="278" font-size="12" font-weight="700" fill="#065f46">Offline Android APK</text>
+  <text x="756" y="294" font-size="10.5" font-weight="600" fill="#047857">dev.revival.fgowaltz.web</text>
+  <text x="756" y="312" font-size="11" fill="#064e3b">• WebView + 4 Java files (639L)</text>
+  <text x="756" y="328" font-size="11" fill="#064e3b">• Zero internet permission</text>
+  <text x="756" y="344" font-size="11" fill="#064e3b">• Strips 406 iOS media files</text>
+  <text x="756" y="360" font-size="11" fill="#064e3b">• SharedPrefs + SAF export</text>
+  <text x="756" y="376" font-size="10.5" fill="#047857">~646 MB · 30/30 force-stop pass</text>
+
+  <!-- Target 3: Model Kit Worker -->
+  <rect x="744" y="400" width="198" height="118" rx="8" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="756" y="420" font-size="12" font-weight="700" fill="#5b21b6">Cloudflare Worker (Model Kit)</text>
+  <text x="756" y="436" font-size="10.5" font-weight="600" fill="#6d28d9">model.fgowaltz.workers.dev</text>
+  <text x="756" y="454" font-size="11" fill="#4c1d95">• 22 .glb + 22 .vrm outfits</text>
+  <text x="756" y="470" font-size="11" fill="#4c1d95">• 125 .vrma motions + stages</text>
+  <text x="756" y="486" font-size="11" fill="#4c1d95">• Standalone Three.js viewer</text>
+  <text x="756" y="502" font-size="10.5" fill="#6d28d9">444 files · ~718 MiB</text>
+</svg>

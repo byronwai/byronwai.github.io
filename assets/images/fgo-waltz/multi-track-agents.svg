@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" width="980" height="560" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="560" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="36" font-size="18" font-weight="700" fill="#0f172a">Multi-Agent &amp; Multi-Track Architecture (513 Commits · 30 Integration Rounds)</text>
+  <text x="28" y="56" font-size="12.5" fill="#64748b">Claude Opus as the orchestrator/QA brain; GPT (Sol, Astra, Codex) and GLM (5.3, Flash) executing in isolated worktrees</text>
+
+  <!-- Legend -->
+  <rect x="28" y="70" width="14" height="14" rx="3" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="48" y="82" font-size="11.5" font-weight="600" fill="#334155">Claude Opus 5.5 — Brain / L0 Orchestrator &amp; QA (114 signed commits, Rounds 1–29)</text>
+
+  <rect x="530" y="70" width="14" height="14" rx="3" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="550" y="82" font-size="11.5" font-weight="600" fill="#334155">GPT (Sol, Astra, Codex)</text>
+
+  <rect x="720" y="70" width="14" height="14" rx="3" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="740" y="82" font-size="11.5" font-weight="600" fill="#334155">GLM (5.3 / Flash via ZCode)</text>
+
+  <!-- Top Center: Opus Brain -->
+  <rect x="28" y="100" width="924" height="92" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text x="44" y="123" font-size="13.5" font-weight="700" fill="#9a3412">The Brain &amp; QA Gate: Lane L0 (Claude Opus 5.5 · Rounds 1–29, then Codex · Final Sprint)</text>
+  <text x="44" y="143" font-size="11.5" fill="#431407">• Writes KICKOFF-PROMPTS.md, assigns worktrees (D:\FGO-Waltz\lanes\&lt;lane&gt;) &amp; ports (:8769–:8787), enforces file ownership &amp; Original UI rules</text>
+  <text x="44" y="161" font-size="11.5" fill="#431407">• Audits every lane's diff + evidence/runs/, holds back failing branches (L3-back r24, L3-lang r19, L5a-r20 r20), resolves hot-file hooks</text>
+  <text x="44" y="179" font-size="11.5" fill="#431407">• Runs full Playwright suite (56/62 → 110/110), git bisect on regressions, emergency hotfixes (sw.js mixed build), pushes main → CI deploy</text>
+
+  <!-- Arrows down from Brain -->
+  <line x1="255" y1="192" x2="255" y2="218" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="725" y1="192" x2="725" y2="218" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Left Column: GPT (Sol + Astra + Codex) -->
+  <rect x="28" y="222" width="452" height="248" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="44" y="245" font-size="13.5" font-weight="700" fill="#1e3a8a">GPT Workers: Sol, Astra &amp; Codex</text>
+  <text x="44" y="262" font-size="11.5" font-weight="600" fill="#1d4ed8">Core Systems, Android/iOS, UI/UX Polish, AR/VFX &amp; Final Sprint</text>
+
+  <rect x="44" y="274" width="206" height="182" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="56" y="294" font-size="12" font-weight="700" fill="#1e3a8a">GPT-6.1 Sol</text>
+  <text x="56" y="312" font-size="11" fill="#1e3a8a">• L1 Saves: save-store.js, v2,</text>
+  <text x="56" y="326" font-size="11" fill="#1e3a8a">  sprite-skinned Save Editor</text>
+  <text x="56" y="344" font-size="11" fill="#1e3a8a">• L2 Android: WebView APK,</text>
+  <text x="56" y="358" font-size="11" fill="#1e3a8a">  SaveStore.java, notch, SAF</text>
+  <text x="56" y="376" font-size="11" fill="#1e3a8a">• L5-audio: 406 iOS .m4a/.mp4</text>
+  <text x="56" y="394" font-size="11" fill="#1e3a8a">• UI/UX: L3-title, L3-qa, L3-lang2,</text>
+  <text x="56" y="408" font-size="11" fill="#1e3a8a">  L5d-r19, L3-iphone (Parts A–D)</text>
+  <text x="56" y="426" font-size="11" fill="#1e3a8a">• L5f Master 連打 · L6-skin fix</text>
+  <text x="56" y="446" font-size="10" fill="#475569">Publishes Contract C1 (Save)</text>
+
+  <rect x="260" y="274" width="206" height="182" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="272" y="294" font-size="12" font-weight="700" fill="#1e3a8a">GPT Astra &amp; Codex</text>
+  <text x="272" y="312" font-size="11" fill="#1e3a8a">• L5e AR (Astra): DanceARUI</text>
+  <text x="272" y="326" font-size="11" fill="#1e3a8a">  WebXR floor + MindAR marker</text>
+  <text x="272" y="344" font-size="11" fill="#1e3a8a">• L5c Trick VFX (Astra): prefabs</text>
+  <text x="272" y="362" font-size="11" fill="#1e3a8a">• L4-render (Astra): wide-window</text>
+  <text x="272" y="376" font-size="11" fill="#1e3a8a">  scale, DOF blur, Trick preload</text>
+  <text x="272" y="394" font-size="11" fill="#1e3a8a">• L3-menu / ?debug=gl / L2-r24</text>
+  <text x="272" y="412" font-size="11" fill="#1e3a8a">• Codex (Nov 30–Dec 3): cloth</text>
+  <text x="272" y="426" font-size="11" fill="#1e3a8a">  -30.6%, esbuild CI, 30/30 APK</text>
+  <text x="272" y="446" font-size="10" fill="#475569">Final L0 acceptance: 110/110</text>
+
+  <!-- Right Column: GLM (5.3 + Flash) -->
+  <rect x="500" y="222" width="452" height="248" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="516" y="245" font-size="13.5" font-weight="700" fill="#14532d">GLM Workers: GLM 5.3 &amp; GLM Flash (ZCode)</text>
+  <text x="516" y="262" font-size="11.5" font-weight="600" fill="#15803d">Reverse Engineering, 3D Export, Bulk Sweeps, Web Shell &amp; i18n</text>
+
+  <rect x="516" y="274" width="206" height="182" rx="7" fill="#ffffff" stroke="#86efac"/>
+  <text x="528" y="294" font-size="12" font-weight="700" fill="#14532d">Reverse Eng. &amp; Asset Kits</text>
+  <text x="528" y="312" font-size="11" fill="#14532d">• L8 IL2CPP: cracked +5B shift</text>
+  <text x="528" y="326" font-size="11" fill="#14532d">  (55 asm, 7,617 types, 47.6k fn)</text>
+  <text x="528" y="344" font-size="11" fill="#14532d">• L4 3D Kit: 22 .glb/.vrm,</text>
+  <text x="528" y="358" font-size="11" fill="#14532d">  125 .vrma, 8 stages, viewer</text>
+  <text x="528" y="376" font-size="11" fill="#14532d">• L5d Prefabs: 27-screen parity</text>
+  <text x="528" y="390" font-size="11" fill="#14532d">  (fonts, loading, Ready, Results)</text>
+  <text x="528" y="408" font-size="11" fill="#14532d">• L6 Dressing Room (wardrobe.js,</text>
+  <text x="528" y="422" font-size="11" fill="#14532d">  976L: 24 outfits, 125 motions)</text>
+  <text x="528" y="446" font-size="10" fill="#475569">Contracts C3 (Skeleton), C4</text>
+
+  <rect x="732" y="274" width="206" height="182" rx="7" fill="#ffffff" stroke="#86efac"/>
+  <text x="744" y="294" font-size="12" font-weight="700" fill="#14532d">Web Shell, Sweeps &amp; i18n</text>
+  <text x="744" y="312" font-size="11" fill="#14532d">• L3 Web: shell.js, PWA, sw.js,</text>
+  <text x="744" y="326" font-size="11" fill="#14532d">  build_web_dist, L3-fit, L3-back</text>
+  <text x="744" y="344" font-size="11" fill="#14532d">• L5a Coverage: 45/45 quests,</text>
+  <text x="744" y="358" font-size="11" fill="#14532d">  89 charts, 22 outfits, no_old_ui</text>
+  <text x="744" y="376" font-size="11" fill="#14532d">• L7 i18n: ja/en/zh-Hant engine</text>
+  <text x="744" y="390" font-size="11" fill="#14532d">  + 28 story scenes (167 lines)</text>
+  <text x="744" y="408" font-size="11" fill="#14532d">• Live deploy checker, save fuzz,</text>
+  <text x="744" y="422" font-size="11" fill="#14532d">  3×3 viewport/locale clipping QA</text>
+  <text x="744" y="446" font-size="10" fill="#475569">Contracts C2 (Shell), C5 (i18n)</text>
+
+  <!-- Bottom Contracts Bar -->
+  <rect x="28" y="484" width="924" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="44" y="505" font-size="12" font-weight="700" fill="#0f172a">Cross-Lane Contracts (the only allowed coupling between parallel lanes)</text>
+  <text x="44" y="526" font-size="11" fill="#334155"><tspan font-weight="700" fill="#1d4ed8">C1</tspan> save-format.md (v2 + WaltzSaveStore)  ·  <tspan font-weight="700" fill="#15803d">C2</tspan> window.WaltzShell  ·  <tspan font-weight="700" fill="#15803d">C3</tspan> skeleton-map.json  ·  <tspan font-weight="700" fill="#15803d">C4</tspan> wardrobe save  ·  <tspan font-weight="700" fill="#15803d">C5</tspan> i18n.js</text>
+</svg>
