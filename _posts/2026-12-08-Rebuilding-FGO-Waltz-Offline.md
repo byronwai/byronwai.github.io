@@ -280,6 +280,52 @@ That 30-line helper in `sw.js` gives you clean audio seeking both online on Clou
 
 ---
 
+## 6. Moving the 3D renderer from Unity to WebGL—and why the model viewer looks different
+
+One thing that comes up a lot when looking at the screenshots is how close the browser build looks to the original Unity 2018.4 APK, and why the standalone 3D viewer (`model.fgowaltz.workers.dev`) looks so noticeably flatter and darker by comparison. Both come down to how the rendering pipeline was split up.
+
+### Shifting from Unity to WebGL (`Three.js`)
+
+You cannot just drop recovered Unity bundles into `Three.js` and expect them to look right. The original Android client leaned heavily on custom OpenGL ES shaders (`NanoToon` for characters, `BG/NDSK` and `Dress/Map` for stages), Unity's `RenderQueue` and multi-pass SubShaders, `MagicaCloth` physics, linear-space HDR post-processing, and hundreds of `ParticleSystem` emitters.
+
+Instead of trying to emulate a full Unity engine in JavaScript, we split the work in two: **bake what is static offline** (via Python `UnityPy`, `AssetStudioModCLI`, and headless Unity batch scripts) and **rebuild only the shaders, sorting, cloth, and post-processing that have to run live** in WebGL.
+
+Moving across engines forced a few specific changes:
+
+- **Left-handed vs. right-handed coordinates.** Unity is left-handed; WebGL and `Three.js` are right-handed. Exporting meshes and rigs mirrors the X axis (`(-x, y, z)` positions, `(x, -y, -z, w)` rotations, flipped triangle winding). That mirror leaks into every shader that touches world-space directions: `character-toon.js` flips `worldNormal` back with `vec3(-1, 1, 1)` before evaluating Unity's spherical-harmonics ambient probe, and flips reflection cubemap vectors with `vec3(-1, -1, 1)` to undo both the X mirror and GLES's cubemap Y flip.
+- **Color space, vertex masks, and lightmaps.** Unity ran in linear color space (`m_ActiveColorSpace = 1`). `Three.js`'s `FBXLoader` assumes vertex colors are sRGB and linearizes them on load, which mangled NanoToon's vertex-color outline masks until the outline vertex shader explicitly inverted the sRGB curve back to raw channel data. Indoor stages also used Unity's Android dLDR lightmaps; because `Three.js`'s `MeshBasicMaterial` divides `lightMap` by π, `dancer.js` compensates with `lightMapIntensity: Math.PI * 4.59482`.
+- **FBX bind poses.** The recovered character FBXs store `RestPose` nodes rather than mesh `BindPose`s, so `FBXLoader` bound skinned meshes before applying node transforms (breaking rigs like Saber's `Ch002_0004`, whose body and skirt carry a 90° prefab rotation). `dancer.js` updates world matrices first and rebinds every `SkinnedMesh` against `mesh.matrixWorld`.
+- **Unity render queues, stencil masks, and multi-pass shaders.** `Three.js` has no built-in concept of Unity's `RenderQueue` or multi-pass SubShaders. `dancer.js` overrides `renderer.setTransparentSort` to sort by each material's recovered `renderQueue`, enables a stencil buffer on both the WebGL canvas and post-processing targets so Saber's face (`stencilRef = 20`) masks her front hair fringe and lets her eyes and brows show through, and uses `onBeforeRender` / `onAfterRender` with `renderer.renderBufferDirect` to run NanoToon's depth prepass and back-face extruded outlines.
+- **Offline baking for animations and particles.** Rebuilding Unity's `Animator`, `Timeline`, and `ParticleSystem` runtimes in JS would have been a project in itself. Headless Unity batch jobs instead bake skeletal motions at 30 fps (quantized binary tracks inside JSON), camera and head-focus tracks at 60 fps, and ambient/VFX particle systems via `ParticleSystemRenderer.BakeMesh`. Compacting those bakes lets the browser draw 1,255 Act II ballroom emitters in two or three draw calls, or 1,033 outdoor plaza emitters in three.
+
+What actually runs live in WebGL today is split across a handful of focused modules:
+
+- **Characters (`dancer.js`, `character-toon.js`):** Patches `THREE.MeshToonMaterial` via `onBeforeCompile` with the recovered **NanoToon** fragment math: `smoothstep` two-tone shadow bands (`toonMain` / `toonShade`), the 4-channel `gradeMap` mask, per-stage directional key light, flat ambient or 7-vector L2 spherical-harmonics sky probes, all three MatCap blend modes, head-relative reflection cubemaps, specular and rim highlights, two-sided lining textures, and vertex-masked outlines.
+- **Stages (`stage-materials.js`, `stage-outdoor.js`, `stage-shadow.js`):** Restores indoor lightmaps, secondary texture blends, and reflection cubemaps; outdoor water ripples, scrolling skies, and vertex-weighted wind shaders; plus a 1024×1024 orthographic silhouette pass for projected floor shadows.
+- **Cloth physics (`bone-cloth.js`, `bone-spring.js`, `mesh-cloth.js`):** Re-implements the 143 `MagicaBoneCloth` teams, 5 `MagicaBoneSpring` bones, and 11 `MagicaMeshCloth` teams (11,565 triangle-bending constraints) in JS and injects mesh-cloth vertex displacements into the skinning shader.
+- **Post-processing (`stage-postprocess.js`):** Uses `HalfFloatType` HDR render targets (`EXT_color_buffer_float`) to render scenery on `layer 1`, blur it through a 3-level resolution-independent depth-of-field pyramid driven by the 60 fps head-focus track, draw characters on `layer 0` on top, run multi-pass bloom, and convert the result to sRGB.
+
+Since the meshes, textures, shader constants, lightmaps, and camera lenses all come straight from the recovered bundles, the WebGL output lands very close to the original Android build.
+
+### Why model shading looks totally different in game vs. viewer mode
+
+Compare the in-dance capture at the top of this post with the standalone viewer capture (`model.fgowaltz.workers.dev`) in Section 1: Mash looks cel-shaded and bright in the game, yet matte and softly shaded in the viewer. That difference is intentional, and comes from three things:
+
+| Aspect | In-Game (`game.fgowaltz.workers.dev`) | Standalone Viewer (`model.fgowaltz.workers.dev`) |
+|---|---|---|
+| Asset format | Recovered `.fbx` + `toon.json` material catalog | Standard glTF 2.0 `.glb` / `.vrm` |
+| Material / shader | Custom **NanoToon** patched into `MeshToonMaterial` (`character-toon.js`) | Plain `THREE.MeshStandardMaterial` (`roughness: 0.9, metalness: 0`) |
+| Lighting | Per-stage Unity key light + flat ambient or L2 SH sky probe (ignores Three.js scene lights) | Two hardcoded Three.js lights (`HemisphereLight` + `DirectionalLight`) |
+| Extra passes | Extruded outlines, depth prepass, Saber face stencil, eye-light emission, MatCap, reflection cubemaps, HDR bloom + DOF | None (single diffuse PBR pass) |
+
+1. **Standard PBR glTF vs. custom NanoToon.** The 3D Model Kit (`src/export_kit/characters.py`) exports standard `.glb` and `.vrm` files so they import cleanly into Blender, Unity, Unreal, and VRM tools. Each material is written as a plain `pbrMetallicRoughness` approximation (`metallicFactor: 0.0`, `roughnessFactor: 1.0`) with only the base `_MainTex` texture. All of the real NanoToon parameters (`_MainColor`, `_ShadeColor`, grade masks, rim/specular floats, render queue) are stored verbatim as metadata under `extras.unity`, not compiled into the glTF material.
+2. **The standalone viewer never runs `character-toon.js`.** `src/export_kit/viewer.html` is a self-contained 365-line GLB viewer. Its `buildMaterial()` constructs a default `MeshStandardMaterial` from the glTF PBR fields, stashes `extras.unity` on `material.userData.gltfExtras`, and stops there. It does not load grade maps, MatCaps, reflection cubemaps, or normal maps, and it skips the back-face outline pass, eye-highlight emission overlays, Saber's face stencil, cloth simulation, and HDR post-processing.
+3. **Generic Three.js lights vs. stage lighting profiles.** `viewer.html` drops two fixed lights into the scene: a `HemisphereLight(0xfff4e0, 0x30224a, 1.1)` and a white `DirectionalLight(0xffffff, 1.6)` at `(2, 3, 2)`. That produces smooth, continuous Lambertian shading with dark, un-tinted shadows. Inside the game, whenever a stage is loaded, `characterLighting.setRoom()` switches `roomLighting` on and bypasses Three.js's built-in lighting model altogether, feeding the stage's recovered key-light direction/color and ambient/SH probe into NanoToon's hard shadow step and tinted `toonShade` color.
+
+If you mean the **in-game Dressing Room (`衣装室`, `web/wardrobe.js`)** instead of `model.fgowaltz.workers.dev`, the gap is much smaller: the Dressing Room reuses `dancer.js`'s loader, NanoToon shaders, stage `characterLight` profiles, outlines, stencil masks, and cloth physics. It still looks slightly sharper and less glowy than a live dance, though, because `wardrobe.js` calls `renderer.render(scene, camera)` directly, skipping `stage-postprocess.js` (bloom and depth-of-field) and `stage-shadow.js` (projected floor shadows).
+
+---
+
 ## What is still open
 
 The game is playable start to finish in desktop browsers, mobile browsers, and the offline Android APK (`110/110` desktop checks, `45/45` quests, `22/22` outfits, `30/30` emulator force-stop trials). What is left is physical-device QA: real-device iOS Safari and standalone PWA testing, physical Pixel touch/audio latency and battery/thermal behavior, and a few small Home, Ready, and Results visual differences tracked in `docs/fidelity.md`.
