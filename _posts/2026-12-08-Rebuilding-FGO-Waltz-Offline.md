@@ -97,6 +97,17 @@ flowchart TD
 4. **Modes reuse the same loop.** Promenade, Free Play, and Exhibition all run `new Dance(song, chart, skills)` with different `song` configs (custom dancer, dresses, stage, or alternate mix). Watch mode (`song.watch`) simply skips `dance.update()` and HUD judgement, calling `stage3d.draw(now, 0, "dance")` directly. AR mode (`song.ar`) hands the same Three.js dancer rig to WebXR or MindAR. The Dressing Room (`wardrobe.js`) reuses `dancer.js`'s loader on a turntable without creating a `Dance` instance at all.
 5. **End-of-dance save handoff (`save-store.js`).** When the audio finishes, `app.js` flushes one final `dance.update()`, plays the `FINISH` overlay while `stage3d` loops the result idle pose, and calls `showResults()`. Progression checks rank gates (`≥ B` to advance Promenade or unlock Exhibition/ending), awards DP, updates best ranks, and calls `saveStory(true)`. `save-store.js` stamps `savedAt` on the schema-v2 JSON, writes synchronously to Android's `WaltzSaveStore.write()` when inside the APK, and always mirrors to `localStorage` so a failed bridge write never leaves acknowledged progress memory-only.
 
+### What's new beyond the original 1.2.2 game
+
+While the main goal was preserving the original release faithfully, rebuilding the client made it easy to add quality-of-life features and preservation add-ons that never existed in the 2020 app:
+
+- **Free Play mode:** After first-run setup and the opening tutorial, the title screen offers **Story** or **Free Play**, letting you jump directly into any of the 45 quests, 46 charts, or 28 story scenes without grinding unlocks.
+- **Dressing Room (`衣装室`):** Found under Home → Settings. Pick Mash, Saber, or either Master, any of 24 outfits, any of 9 stages, and any of the 125 baked motions, then orbit and zoom the camera freely.
+- **Standalone 3D Model Kit (`model.fgowaltz.workers.dev`):** Exports all 22 outfits to `.glb` and `.vrm` (with MToon materials, blend shapes, and VRM spring bones), 125 `.vrma` motions, and 8 `.glb` stages so they can be imported into Blender, Unity, Unreal, or VRM tools—plus a standalone dress gallery and 3D browser viewer.
+- **Three languages (`ja`, `en`, `zh-Hant`):** The original game was Japanese-only. The rebuild adds full English and Traditional Chinese localization across menus, HUD, and all 28 story scenes (167 lines), switchable live from Title or Game Options.
+- **In-game Save Data Editor:** Export, import, validate, clamp, and back up your progress as JSON between browser and Android (via SAF), or edit DP, quest ranks, chapter unlocks, and Exhibition purchases directly.
+- **Desktop & extra hardware support:** Full keyboard controls (`Space`, Arrow keys, `M`, `Esc`), an in-memory WAV tap-timing calibration tool (`profile.inputOffset`), and printed-marker AR via MindAR so AR works even on devices without ARCore/WebXR.
+
 ### Three outputs from one codebase
 
 1. **Browser PWA (`https://game.fgowaltz.workers.dev`):** All 2,510 files (`877.7 MiB`), including Ogg Opus, WebM VP9, and the 406 iOS AAC/H.264 fallbacks, with JS minified per-file via `esbuild@0.28.2`.
@@ -270,7 +281,22 @@ By then, all **142 remote Addressables bundles** had been recovered and passed o
 
 ---
 
-## 5. How it works as a Cloudflare Worker page
+## 5. Why it needed servers before—and how it runs 100% offline on a Worker
+
+The original Android app refused to start on fresh installs because it depended on three official servers that are now gone at DNS level (NXDOMAIN):
+
+- `dress-status.fate-go.jp`: app version, maintenance, and server-time checks.
+- `dress-user.fate-go.jp`: user API calls (authenticated with an `x-api-key` header).
+- `dress-asset.fate-go.jp`: CDN hosting **142 remote Unity Addressables bundles** (models, dances, stages, songs, and voices). The APK itself only shipped 3 local bundles.
+
+Even though it talked to three hosts, the game itself had **no multiplayer, no leaderboards, no gacha, and no server-side economy**. Every gameplay rule—charts, judgement windows, Unison thresholds, Trick and Master Skill tables, mission targets, DP rewards, story scripts, and unlock order—was static master data packed inside those bundles.
+
+Once all 142 bundles were recovered and unpacked into `web/assets/`, there was nothing left for a backend to compute:
+- The asset CDN and version checks become plain static files (served from Cloudflare Workers on the web, or bundled inside the offline Android APK with zero internet permission).
+- User state and progression become local JSON (`save-store.js` → `localStorage` and Android `SharedPreferences`).
+- Offline browser play is handled by `web/sw.js`, which caches the shell and each quest's assets on demand.
+
+### Assets-only Worker config
 
 [game.fgowaltz.workers.dev](https://game.fgowaltz.workers.dev) has no server-side JavaScript. It is an assets-only Cloudflare Worker (`deploy/cloudflare-worker/wrangler.jsonc`):
 
