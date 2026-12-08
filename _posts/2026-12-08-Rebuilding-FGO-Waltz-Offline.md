@@ -68,6 +68,30 @@ flowchart TD
 | Modes, AR & Original UI | `wardrobe.js` (`976`), `story.js` (`309`), `exhibition-ui.js` (`298`), `home.js` (`268`), `loading-screen.js` (`244`), `ar-marker.js` (`224`), `ar.js` (`211`), `home-settings.js` (`208`), `promenade.js` (`192`), `ar-ui.js` (`126`) | Rebuilds Unity UI prefabs with recovered `FOT-Skip Std B/M` and `TsukuMin Pro H` WOFF2 font subsets (`web/original-ui.css`); runs 28 voiced story scenes (167 lines), Exhibition (44 mixes + Watch), WebXR floor + MindAR marker AR, Free Play, and the Dressing Room (`衣装室`). |
 | Saves & Offline Cache | `save-store.js` (`440`), `save-editor.js` (`415`), `sw.js` (`149`) | Schema v2 JSON saves with `savedAt` newest-wins sync between `localStorage` and Android's `window.WaltzSaveStore` (`SharedPreferences`); sprite-skinned Save Data editor (export/import/validate/clamp/backup); PWA on-demand cache and local `206` range slicer. |
 
+### How a single dance runs: render, rhythm, modes, and saves together
+
+A module table shows what exists, not how the pieces actually stay in sync while you play. Here is what happens from the moment you tap **Tap to Start** until your rank is saved:
+
+```mermaid
+flowchart TD
+    START["Mode selects quest (Promenade / Exhibition / Free Play)"] --> PLAY["play(): new Dance(song, chart, skills)"]
+    PLAY --> CLK["Master Clock: audio.currentTime"]
+    CLK --> INPUT["Pointer / Key input + inputOffset (0.22s flick window)"]
+    INPUT --> ENG["engine.js: dance.update(t) -> mode(), outfit(), Unison, Trick"]
+    ENG -->|Normal / Unison / Trick| DRAW["dancer.js: stage3d.draw(now, outfit, mode) + cloth + DOF + noteHits"]
+    ENG -->|Master Skill triggered| MASTER["Pause song -> masterClock free-tap -> crossfade back"]
+    MASTER --> CLK
+    DRAW -->|Next frame| CLK
+    DRAW -->|Song ends| FINISH["showResults(): grade (C..SSSS), missions, DP"]
+    FINISH --> SAVE["save-store.js: stamp savedAt -> localStorage + Android SaveStore"]
+```
+
+1. **One master clock (`audio.currentTime`).** Every frame in `app.js`'s `requestAnimationFrame(draw)` loop reads `const now = audio.currentTime`. The 3D dancer animation, camera track, cloth physics, note approach rings, Unison cut-ins, and voice cues all sample that same timestamp. If a phone drops frames, visuals skip ahead to match the music instead of drifting out of sync with the chart. The only exception is Master Skill: triggering it pauses the song, runs a dedicated `masterClock` for the free-tapping (`連打`) cut-in, captures the last frame via `stage3d.crossfade.capture()`, and crossfades back when the song resumes.
+2. **Pure rhythm engine (`engine.js`) separated from rendering.** `Dance` holds all gameplay rules: beat/frame judgement offsets, combo, Perfect/Great/Good/Miss counts, Unison gauge (`10,000` points per level), active `mode(time)` (`dance`, `unison`, `return`, `bonus`, or `master`), and active `outfit(time)` (default or Trick dress `1`/`2`/`3` until `trickEnd`). Before calling `dance.update()`, `app.js` holds the judgement clock back by up to `0.22 s` while an active touch is being classified as a tap or directional Trick flick, then subtracts the player's calibrated `inputOffset()`. Because `Dance` has zero DOM or Three.js dependencies, the automated progression verifier can simulate all 89 quest/chart combinations in Node using the exact same code the browser runs.
+3. **3D rendering (`dancer.js`) follows `Dance` state.** On each presented frame, `app.js` passes `(now, dance.outfit(now), dance.mode(now))` into `stage3d.draw()`. That single call steps the 30 fps humanoid motion, swaps in the active Trick dress if needed, runs cloth/spring bones, renders NanoToon shading and DOF post-processing, and draws hit bursts through a contained 1080×1920 camera (`stage3d.noteHits.draw(noteTime)`).
+4. **Modes reuse the same loop.** Promenade, Free Play, and Exhibition all run `new Dance(song, chart, skills)` with different `song` configs (custom dancer, dresses, stage, or alternate mix). Watch mode (`song.watch`) simply skips `dance.update()` and HUD judgement, calling `stage3d.draw(now, 0, "dance")` directly. AR mode (`song.ar`) hands the same Three.js dancer rig to WebXR or MindAR. The Dressing Room (`wardrobe.js`) reuses `dancer.js`'s loader on a turntable without creating a `Dance` instance at all.
+5. **End-of-dance save handoff (`save-store.js`).** When the audio finishes, `app.js` flushes one final `dance.update()`, plays the `FINISH` overlay while `stage3d` loops the result idle pose, and calls `showResults()`. Progression checks rank gates (`≥ B` to advance Promenade or unlock Exhibition/ending), awards DP, updates best ranks, and calls `saveStory(true)`. `save-store.js` stamps `savedAt` on the schema-v2 JSON, writes synchronously to Android's `WaltzSaveStore.write()` when inside the APK, and always mirrors to `localStorage` so a failed bridge write never leaves acknowledged progress memory-only.
+
 ### Three outputs from one codebase
 
 1. **Browser PWA (`https://game.fgowaltz.workers.dev`):** All 2,510 files (`877.7 MiB`), including Ogg Opus, WebM VP9, and the 406 iOS AAC/H.264 fallbacks, with JS minified per-file via `esbuild@0.28.2`.
