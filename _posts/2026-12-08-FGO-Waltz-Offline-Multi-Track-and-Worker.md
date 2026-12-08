@@ -4,6 +4,7 @@ title: "Rebuilding FGO Waltz Offline"
 date: 2026-12-08 08:00:00 +0000
 slug: "FGO-Waltz-Offline-Multi-Track-and-Worker"
 tags: [Game Preservation, Reverse Engineering, Cloudflare Workers, PWA, Multi-Agent, Three.js]
+mermaid: true
 ---
 
 *Fate/Grand Order Waltz in the MOONLIGHT/LOSTROOM* was a 3D rhythm game starring Mash Kyrielight. DELiGHTWORKS and Aniplex released it on August 11, 2020 as a free 5th-anniversary gift for *Fate/Grand Order* players. There was no gacha and no in-app purchases. You unlocked every song, stage, and dress just by playing. It launched with a 550,000-download cap, later opened up across three chapters (*Prelude*, *Interlude*, and *Finale*), and shut down on July 26, 2021, right before FGO's 6th anniversary. Because it was built as a limited-time anniversary project rather than an ongoing service, it was pulled from app stores once the year was up.
@@ -12,9 +13,20 @@ An official offline mode existed, but only if you already had the game and its d
 
 Over about a month (513 commits on `main` across 30 integration rounds, plus a week of native APK attempts before that), I rebuilt the whole game in vanilla JavaScript and Three.js using its recovered assets. Everything is in there: 23 songs, 45 quests, 46 charts, 28 voiced story scenes, 22 Mash and Saber outfits, 8 dance stages, Exhibition with 44 alternate mixes, AR, and a Dressing Room. It runs as an offline Android WebView APK and as a static Cloudflare Worker page at [game.fgowaltz.workers.dev](https://game.fgowaltz.workers.dev), alongside a standalone 3D model viewer at [model.fgowaltz.workers.dev](https://model.fgowaltz.workers.dev). The repo is [byronwai/fgo-waltz-offline](https://github.com/byronwai/fgo-waltz-offline) (private, since it tracks the recovered game assets).
 
-| Title Screen | Ready Screen | In-Dance Gameplay |
-|---|---|---|
-| ![Title screen on game.fgowaltz.workers.dev]({{ site.baseurl }}/assets/images/fgo-waltz/screen-title.png) | ![Ready screen with 3D Mash and mission HUD]({{ site.baseurl }}/assets/images/fgo-waltz/screen-ready.png) | ![In-dance gameplay with NanoToon shading, blurred ballroom, and concentric note ring]({{ site.baseurl }}/assets/images/fgo-waltz/screen-dance.png) |
+<div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; align-items:start; margin:1.25rem 0;">
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/screen-title.png" alt="Title screen on game.fgowaltz.workers.dev" style="width:100%; height:auto; aspect-ratio:865/993; object-fit:cover; display:block; border-radius:8px;">
+    <figcaption style="text-align:center; font-size:0.85em; margin-top:6px; opacity:0.8;">Title Screen</figcaption>
+  </figure>
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/screen-ready.png" alt="Ready screen with 3D Mash and mission HUD" style="width:100%; height:auto; aspect-ratio:865/993; object-fit:cover; display:block; border-radius:8px;">
+    <figcaption style="text-align:center; font-size:0.85em; margin-top:6px; opacity:0.8;">Ready Screen</figcaption>
+  </figure>
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/screen-dance.png" alt="In-dance gameplay with NanoToon shading, blurred ballroom, and concentric note ring" style="width:100%; height:auto; aspect-ratio:865/993; object-fit:cover; display:block; border-radius:8px;">
+    <figcaption style="text-align:center; font-size:0.85em; margin-top:6px; opacity:0.8;">In-Dance Gameplay</figcaption>
+  </figure>
+</div>
 
 *Live captures from `https://game.fgowaltz.workers.dev/`.*
 
@@ -30,7 +42,19 @@ Over about a month (513 commits on `main` across 30 integration rounds, plus a w
 
 `web/` is the product. There is no build step to run it locally: `node src/serve_web.cjs` serves the directory straight to the browser. Everything else in the repo (Python/Unity/Blender exporters, the Android WebView wrapper, the Worker build script, and 115 Playwright verifiers) either generates assets for `web/` or packages and tests it.
 
-![Overall system architecture from recovered Unity bundles to vanilla JS runtime and 3 shipping targets]({{ site.baseurl }}/assets/images/fgo-waltz/arch-overview.svg)
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; align-items:center; margin:1.25rem 0;">
+  <div class="mermaid">
+flowchart TD
+    A["Pristine 1.2.2 APK + 142 Bundles"] --> B["Offline Exporters (UnityPy / Blender / FFmpeg)"]
+    B --> C["web/ Runtime (67 ES Modules + web/assets/)"]
+    C --> D["game.fgowaltz.workers.dev (PWA)"]
+    C --> E["Offline Android WebView APK (~646 MB)"]
+    B --> F["model.fgowaltz.workers.dev (GLB / VRM Kit)"]
+  </div>
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/arch-overview.svg" alt="Overall system architecture from recovered Unity bundles to vanilla JS runtime and 3 shipping targets" style="width:100%; height:auto; display:block;">
+  </figure>
+</div>
 
 ### Inside `web/`: 67 ES modules, 13.6k lines, no bundler
 
@@ -50,9 +74,16 @@ Over about a month (513 commits on `main` across 30 integration rounds, plus a w
 2. **Offline Android WebView APK (`build/fgow-webview.apk`):** Wraps `web/` in four Java files (`639` lines: `MainActivity.java`, `WebAssets.java`, `SaveStore.java`, and manifest) with no internet permission. `src/build_webview.py` strips out the 406 iOS media fallbacks so the APK stays at about 646 MB, maps the hardware Back key to in-game pause/back, handles immersive mode and audio focus, and wires save export/import through Android's Storage Access Framework (SAF).
 3. **3D Model Kit (`https://model.fgowaltz.workers.dev`):** Headless Blender/Unity exports of all 22 outfits as `.glb` and `.vrm` (MToon materials, blend shapes, VRM spring bones), 125 `.vrma` motions, and 8 stages (`444` files, `~718 MiB`) with a standalone Three.js viewer.
 
-| Dance Settings Modal | 3D Dress Gallery (`model.fgowaltz.workers.dev`) |
-|---|---|
-| ![Dance Settings modal with BGM, SE, Voice, Graphics, and Timing controls]({{ site.baseurl }}/assets/images/fgo-waltz/screen-settings.png) | ![22-outfit dress gallery on model.fgowaltz.workers.dev]({{ site.baseurl }}/assets/images/fgo-waltz/screen-model-gallery.png) |
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; align-items:start; margin:1.25rem 0;">
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/screen-settings.png" alt="Dance Settings modal with BGM, SE, Voice, Graphics, and Timing controls" style="width:100%; height:auto; aspect-ratio:865/993; object-fit:cover; display:block; border-radius:8px;">
+    <figcaption style="text-align:center; font-size:0.85em; margin-top:6px; opacity:0.8;">Dance Settings Modal</figcaption>
+  </figure>
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/screen-model-gallery.png" alt="22-outfit dress gallery on model.fgowaltz.workers.dev" style="width:100%; height:auto; aspect-ratio:865/993; object-fit:cover; display:block; border-radius:8px;">
+    <figcaption style="text-align:center; font-size:0.85em; margin-top:6px; opacity:0.8;">3D Dress Gallery (<code>model.fgowaltz.workers.dev</code>)</figcaption>
+  </figure>
+</div>
 
 ![Standalone 3D model kit viewer rendering Ch001_0001 with motion 045_idling01]({{ site.baseurl }}/assets/images/fgo-waltz/screen-model-viewer.png)
 
@@ -62,7 +93,20 @@ Over about a month (513 commits on `main` across 30 integration rounds, plus a w
 
 If you list the branches (`lane/L1-saves`, `lane/L2-android`, `lane/L3-web`, `lane/L4-model-kit`, `lane/L5d-ready`, `lane/L6-wardrobe`, `lane/L7-i18n`, `lane/L8-il2cpp`), it looks heavy for a fan project. We ended up there because multiple AI coding agents were working on the repo at the same time.
 
-![Multi-agent and multi-track workflow showing Claude Opus as L0 brain and GPT and GLM workers]({{ site.baseurl }}/assets/images/fgo-waltz/multi-track-agents.svg)
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; align-items:center; margin:1.25rem 0;">
+  <div class="mermaid">
+flowchart TD
+    L0["Claude Opus (L0 Brain & QA)"] -->|Dispatch lanes| GPT["GPT (Sol, Astra, Codex): L1, L2, UI/UX, AR/VFX"]
+    L0 -->|Dispatch lanes| GLM["GLM (5.3 / Flash): L8 IL2CPP, L4, L5, L6, L7"]
+    GPT -->|Worktrees + Contracts C1-C5| GATE["L0 Review & 110/110 Verifier Suite"]
+    GLM -->|Worktrees + Contracts C1-C5| GATE
+    GATE -->|Pass| MAIN["main -> GitHub Actions -> Workers"]
+    GATE -->|Fail / Regress| L0
+  </div>
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/multi-track-agents.svg" alt="Multi-agent and multi-track workflow showing Claude Opus as L0 brain and GPT and GLM workers" style="width:100%; height:auto; display:block;">
+  </figure>
+</div>
 
 ### Why the lanes had to be isolated
 
@@ -117,9 +161,16 @@ By then, all **142 remote Addressables bundles** had been recovered and passed o
 - `L5-d` indexed a 1 h 50 min Android playthrough into `docs/footage-index.md` and `docs/ui-parity.md` (27 screens), then rebuilt screens from Unity prefabs and footage (original fonts, `LoadingWithLyrics`, `LoadingBlack`, Ready HUD, Results staging, Exhibition windows).
 - `L5-a` fixed the 5 baseline verifier failures and swept all **45 quests / 89 chart modes** and **22 outfits** with zero page errors.
 
-| Original Footage (Left) vs. Rebuild (Right) — Ready Screen | Original Footage (Left) vs. Rebuild (Right) — Results Screen |
-|---|---|
-| ![Original footage vs rebuild: Ready screen]({{ site.baseurl }}/assets/images/fgo-waltz/compare-ready.png) | ![Original footage vs rebuild: Results screen]({{ site.baseurl }}/assets/images/fgo-waltz/compare-result.png) |
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; align-items:start; margin:1.25rem 0;">
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/compare-ready.png" alt="Original footage vs rebuild: Ready screen" style="width:100%; height:auto; aspect-ratio:827/754; object-fit:cover; display:block; border-radius:8px;">
+    <figcaption style="text-align:center; font-size:0.85em; margin-top:6px; opacity:0.8;">Original Footage (Left) vs. Rebuild (Right) — Ready</figcaption>
+  </figure>
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/compare-result.png" alt="Original footage vs rebuild: Results screen" style="width:100%; height:auto; aspect-ratio:827/754; object-fit:cover; display:block; border-radius:8px;">
+    <figcaption style="text-align:center; font-size:0.85em; margin-top:6px; opacity:0.8;">Original Footage (Left) vs. Rebuild (Right) — Results</figcaption>
+  </figure>
+</div>
 
 *Side-by-side checks against 2024 Android gameplay footage (`docs/images/compare-ready.png` and `compare-result.png`).*
 
@@ -174,7 +225,21 @@ By then, all **142 remote Addressables bundles** had been recovered and passed o
 
 Cloudflare Workers Static Assets gives the free tier **20,000 files** and **25 MiB per file**. The full game sits at **2,510 files** and **877.7 MiB** total, with the largest file (`Bnd023.fbx`) at **23.12 MiB** (`Bnd022.fbx` is `21.42 MiB` and `Bnd021.fbx` is `21.34 MiB`).
 
-![Cloudflare Workers CI build pipeline and Service Worker caching plus local 206 range slicing]({{ site.baseurl }}/assets/images/fgo-waltz/worker-sw-flow.svg)
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; align-items:center; margin:1.25rem 0;">
+  <div class="mermaid">
+flowchart TD
+    REQ["Browser Request"] --> SW{"web/sw.js"}
+    SW -->|HTML / JS / CSS| NET["Network-First (1 copy/path offline)"]
+    SW -->|/assets/**| CACHE["Cache-First on Demand (-assets)"]
+    SW -->|Media Range Request| FULL["Strip Range -> Fetch 200 -> Cache"]
+    FULL --> SLICE["blob.slice() -> 206 Partial Content"]
+    NET --> CF["Cloudflare Static Assets (2,510 files)"]
+    CACHE --> CF
+  </div>
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/worker-sw-flow.svg" alt="Cloudflare Workers CI build pipeline and Service Worker caching plus local 206 range slicing" style="width:100%; height:auto; display:block;">
+  </figure>
+</div>
 
 ### Build, verify, and deploy in CI
 
