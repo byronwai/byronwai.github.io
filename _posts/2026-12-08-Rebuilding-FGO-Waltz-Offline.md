@@ -2,7 +2,7 @@
 layout: post
 title: "Rebuilding FGO Waltz Offline"
 date: 2026-12-08 08:00:00 +0000
-slug: "FGO-Waltz-Offline-Multi-Track-and-Worker"
+slug: "Rebuilding-FGO-Waltz-Offline"
 tags: [Game Preservation, Reverse Engineering, Cloudflare Workers, PWA, Multi-Agent, Three.js]
 mermaid: true
 ---
