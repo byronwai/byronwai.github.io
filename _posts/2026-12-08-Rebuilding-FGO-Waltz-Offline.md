@@ -290,6 +290,8 @@ You cannot just drop recovered Unity bundles into `Three.js` and expect them to 
 
 Instead of trying to emulate a full Unity engine in JavaScript, we split the work in two: **bake what is static offline** (via Python `UnityPy`, `AssetStudioModCLI`, and headless Unity batch scripts) and **rebuild only the shaders, sorting, cloth, and post-processing that have to run live** in WebGL.
 
+![Unity 2018.4 APK to Three.js WebGL 3D rendering pipeline showing offline baking vs. live WebGL modules]({{ site.baseurl }}/assets/images/fgo-waltz/unity-to-webgl-pipeline.png)
+
 Moving across engines forced a few specific changes:
 
 - **Left-handed vs. right-handed coordinates.** Unity is left-handed; WebGL and `Three.js` are right-handed. Exporting meshes and rigs mirrors the X axis (`(-x, y, z)` positions, `(x, -y, -z, w)` rotations, flipped triangle winding). That mirror leaks into every shader that touches world-space directions: `character-toon.js` flips `worldNormal` back with `vec3(-1, 1, 1)` before evaluating Unity's spherical-harmonics ambient probe, and flips reflection cubemap vectors with `vec3(-1, -1, 1)` to undo both the X mirror and GLES's cubemap Y flip.
@@ -310,6 +312,8 @@ Since the meshes, textures, shader constants, lightmaps, and camera lenses all c
 ### Why model shading looks totally different in game vs. viewer mode
 
 Compare the in-dance capture at the top of this post with the standalone viewer capture (`model.fgowaltz.workers.dev`) in Section 1: Mash looks cel-shaded and bright in the game, yet matte and softly shaded in the viewer. That difference is intentional, and comes from three things:
+
+![Comparison of model shading pipelines across In-Game Dance, In-Game Dressing Room, and Standalone Model Viewer]({{ site.baseurl }}/assets/images/fgo-waltz/game-vs-viewer-shading.png)
 
 | Aspect | In-Game (`game.fgowaltz.workers.dev`) | Standalone Viewer (`model.fgowaltz.workers.dev`) |
 |---|---|---|

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" width="980" height="520" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="520" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="36" font-size="18" font-weight="700" fill="#0f172a">Shifting the 3D Renderer: Unity 2018.4 APK → Three.js (WebGL)</text>
+  <text x="28" y="56" font-size="12.5" fill="#64748b">Offline baking for static tracks and particles; live WebGL reconstruction for shaders, sorting, cloth, and HDR post-processing</text>
+
+  <!-- Column 1: Original Unity 2018.4 APK -->
+  <rect x="24" y="76" width="224" height="420" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="100" font-size="13" font-weight="700" fill="#334155">1. Original Unity 2018.4 APK</text>
+
+  <rect x="38" y="116" width="196" height="92" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="50" y="136" font-size="12" font-weight="700" fill="#0f172a">Recovered Bundles</text>
+  <text x="50" y="154" font-size="11" fill="#475569">• 142 Addressables + 3 local</text>
+  <text x="50" y="170" font-size="11" fill="#475569">• Left-handed coordinate space</text>
+  <text x="50" y="186" font-size="11" fill="#475569">• Linear color space (active=1)</text>
+  <text x="50" y="200" font-size="10.5" fill="#64748b">22 outfits · 9 stages · 125 clips</text>
+
+  <rect x="38" y="220" width="196" height="114" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="50" y="240" font-size="12" font-weight="700" fill="#0f172a">Custom OpenGL ES Shaders</text>
+  <text x="50" y="258" font-size="11" fill="#475569">• NanoToon (cel, MatCap, rim)</text>
+  <text x="50" y="274" font-size="11" fill="#475569">• BG/NDSK &amp; Dress/Map stages</text>
+  <text x="50" y="290" font-size="11" fill="#475569">• RenderQueue &amp; multi-pass</text>
+  <text x="50" y="306" font-size="11" fill="#475569">• Saber face/hair stencil (20)</text>
+  <text x="50" y="322" font-size="11" fill="#475569">• Android dLDR lightmaps</text>
+
+  <rect x="38" y="346" width="196" height="134" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="50" y="366" font-size="12" font-weight="700" fill="#0f172a">Unity Runtime Systems</text>
+  <text x="50" y="384" font-size="11" fill="#475569">• Animator &amp; Timeline clips</text>
+  <text x="50" y="400" font-size="11" fill="#475569">• ParticleSystem (1,255+ emit)</text>
+  <text x="50" y="416" font-size="11" fill="#475569">• MagicaBoneCloth &amp; Spring</text>
+  <text x="50" y="432" font-size="11" fill="#475569">• MagicaMeshCloth (bending)</text>
+  <text x="50" y="448" font-size="11" fill="#475569">• HDR DOF blur &amp; Bloom</text>
+  <text x="50" y="468" font-size="10.5" fill="#64748b">Unrunnable on Android 14/16</text>
+
+  <!-- Arrow Col 1 -> Col 2 -->
+  <line x1="248" y1="210" x2="274" y2="210" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="248" y1="390" x2="274" y2="390" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Column 2: Offline Export & Baking -->
+  <rect x="280" y="76" width="268" height="420" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="296" y="100" font-size="13" font-weight="700" fill="#334155">2. Offline Export &amp; Baking (src/)</text>
+
+  <rect x="294" y="116" width="240" height="176" rx="7" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="306" y="136" font-size="12" font-weight="700" fill="#1d4ed8">Mesh, Texture &amp; Param Extraction</text>
+  <text x="306" y="154" font-size="11" fill="#1e3a8a">• AssetStudioModCLI + UnityPy</text>
+  <text x="306" y="170" font-size="11" fill="#1e3a8a">• Mirror X: (-x, y, z) &amp; flip winding</text>
+  <text x="306" y="186" font-size="11" fill="#1e3a8a">• Preserve lightmap UV1 channel</text>
+  <text x="306" y="202" font-size="11" fill="#1e3a8a">• Extract NanoToon → toon.json</text>
+  <text x="306" y="218" font-size="11" fill="#1e3a8a">• Export stage lightmaps &amp; cubes</text>
+  <text x="306" y="234" font-size="11" fill="#1e3a8a">• Export Magica cloth rig JSONs</text>
+  <text x="306" y="250" font-size="11" fill="#1e3a8a">• Linear-space UI pre-composites</text>
+  <text x="306" y="274" font-size="10.5" fill="#475569">Avoids porting Unity asset formats</text>
+
+  <rect x="294" y="306" width="240" height="174" rx="7" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="306" y="326" font-size="12" font-weight="700" fill="#92400e">Headless Unity Batch Bakes</text>
+  <text x="306" y="344" font-size="11" fill="#78350f">• 30 fps quantized bone motions</text>
+  <text x="306" y="360" font-size="11" fill="#78350f">• 60 fps camera &amp; head-focus tracks</text>
+  <text x="306" y="376" font-size="11" fill="#78350f">• ParticleSystemRenderer.BakeMesh</text>
+  <text x="306" y="392" font-size="11" fill="#78350f">• Compact billboard quads (NumPy):</text>
+  <text x="316" y="408" font-size="10.5" fill="#92400e">1,255 Act II emitters → 2–3 draws</text>
+  <text x="316" y="423" font-size="10.5" fill="#92400e">1,033 Plaza emitters → 3 draws</text>
+  <text x="306" y="442" font-size="11" fill="#78350f">• 60 fps hit / Trick / Unison bursts</text>
+  <text x="306" y="466" font-size="10.5" fill="#78350f">No Animator or ParticleSystem in JS</text>
+
+  <!-- Arrow Col 2 -> Col 3 -->
+  <line x1="548" y1="210" x2="574" y2="210" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <line x1="548" y1="390" x2="574" y2="390" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Column 3: Live WebGL Runtime -->
+  <rect x="580" y="76" width="376" height="420" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="596" y="100" font-size="13" font-weight="700" fill="#1d4ed8">3. Live WebGL Renderer: web/ (Three.js)</text>
+
+  <!-- Characters -->
+  <rect x="594" y="114" width="348" height="114" rx="7" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="606" y="133" font-size="12" font-weight="700" fill="#166534">Characters (dancer.js · character-toon.js)</text>
+  <text x="606" y="150" font-size="11" fill="#14532d">• Rebind FBX RestPose skins against mesh.matrixWorld</text>
+  <text x="606" y="166" font-size="11" fill="#14532d">• onBeforeCompile NanoToon: smoothstep band, gradeMap,</text>
+  <text x="614" y="180" font-size="10.5" fill="#166534">L2 SH probe (-x), MatCap, cubemap (-x,-y), rim &amp; specular</text>
+  <text x="606" y="196" font-size="11" fill="#14532d">• Custom renderQueue sort + Saber stencil (ref=20)</text>
+  <text x="606" y="212" font-size="11" fill="#14532d">• Depth prepass &amp; sRGB-unpacked vertex-masked outlines</text>
+
+  <!-- Stages & Shadows -->
+  <rect x="594" y="238" width="348" height="72" rx="7" fill="#ecfeff" stroke="#67e8f9"/>
+  <text x="606" y="257" font-size="12" font-weight="700" fill="#155e75">Stages &amp; Shadows (stage-materials · outdoor · shadow)</text>
+  <text x="606" y="274" font-size="11" fill="#164e63">• Indoor dLDR lightmaps (lightMapIntensity = π × 4.59482)</text>
+  <text x="606" y="290" font-size="11" fill="#164e63">• Water ripples, wind shaders &amp; 1024×1024 floor shadow pass</text>
+  <text x="606" y="304" font-size="10.5" fill="#0e7490">Patched FBXLoader silences 730k NoMappingInformation warnings</text>
+
+  <!-- Cloth Physics -->
+  <rect x="594" y="320" width="348" height="68" rx="7" fill="#faf5ff" stroke="#d8b4fe"/>
+  <text x="606" y="339" font-size="12" font-weight="700" fill="#6b21a8">Live Cloth Physics (bone-cloth · bone-spring · mesh-cloth)</text>
+  <text x="606" y="356" font-size="11" fill="#581c87">• 143 bone-cloth teams · 5 spring bones · 11 mesh-cloth teams</text>
+  <text x="606" y="372" font-size="11" fill="#581c87">• 11,565 triangle-bend constraints injected into skinning shader</text>
+
+  <!-- Post-processing -->
+  <rect x="594" y="398" width="348" height="82" rx="7" fill="#fff7ed" stroke="#fb923c"/>
+  <text x="606" y="417" font-size="12" font-weight="700" fill="#9a3412">HDR Post-Processing (stage-postprocess.js)</text>
+  <text x="606" y="434" font-size="11" fill="#431407">• HalfFloatType targets (EXT_color_buffer_float) + stencil</text>
+  <text x="606" y="450" font-size="11" fill="#431407">• Layer 1 scenery → 3-level DOF blur (60 fps head focus)</text>
+  <text x="606" y="466" font-size="11" fill="#431407">• Layer 0 characters on top → multi-pass Bloom → sRGB out</text>
+</svg>
