@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" width="980" height="540" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+    <linearGradient id="dldr-dark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1e1b18"/>
+      <stop offset="50%" stop-color="#3b3024"/>
+      <stop offset="100%" stop-color="#5c4732"/>
+    </linearGradient>
+    <linearGradient id="dldr-bright" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5e452b"/>
+      <stop offset="50%" stop-color="#c9934c"/>
+      <stop offset="100%" stop-color="#fde3a7"/>
+    </linearGradient>
+    <linearGradient id="bg-sharp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c2782d"/>
+      <stop offset="55%" stop-color="#7c471b"/>
+      <stop offset="100%" stop-color="#b87b33"/>
+    </linearGradient>
+    <radialGradient id="bloom-glow" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#fff7d6" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#fcd34d" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="dof-blur" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+  </defs>
+
+  <!-- Outer card -->
+  <rect width="980" height="540" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="36" font-size="18" font-weight="700" fill="#0f172a">Four Visual &amp; Math Transformations: Unity 2018.4 → WebGL (Three.js)</text>
+  <text x="28" y="56" font-size="12.5" fill="#64748b">What actually had to be inverted, unpacked, masked, or split into render targets to match the Android build</text>
+
+  <!-- PANEL 1: Coordinate Handedness (Top-Left) -->
+  <rect x="24" y="74" width="458" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="98" font-size="13" font-weight="700" fill="#0f172a">1. Coordinate Mirroring (Left-Handed → Right-Handed)</text>
+  <text x="40" y="114" font-size="11" fill="#64748b">X-axis mirror flips positions, rotations, triangle winding, SH normals &amp; cubemaps</text>
+
+  <!-- Unity Left-Handed Axes -->
+  <rect x="40" y="126" width="176" height="146" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="52" y="144" font-size="11" font-weight="700" fill="#334155">Unity (Left-Handed)</text>
+  <!-- Origin at (104, 212) -->
+  <line x1="104" y1="212" x2="104" y2="162" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="109" y="166" font-size="10.5" font-weight="700" fill="#15803d">+Y</text>
+  <line x1="104" y1="212" x2="154" y2="212" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arr-red)"/>
+  <text x="157" y="216" font-size="10.5" font-weight="700" fill="#b91c1c">+X</text>
+  <line x1="104" y1="212" x2="136" y2="184" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="139" y="182" font-size="10.5" font-weight="700" fill="#1d4ed8">+Z (fwd)</text>
+  <!-- Triangle CW -->
+  <polygon points="56,226 88,226 72,196" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <path d="M 67 215 A 6 6 0 1 1 77 215" fill="none" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <text x="52" y="246" font-size="10" fill="#475569">CW winding · (x, y, z)</text>
+  <text x="52" y="261" font-size="10" fill="#475569">quat (x, y, z, w)</text>
+
+  <!-- Mirror Arrow -->
+  <line x1="222" y1="196" x2="278" y2="196" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="250" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Mirror X</text>
+  <text x="250" y="212" text-anchor="middle" font-size="9.5" fill="#64748b">(-x, y, z)</text>
+
+  <!-- Three.js Right-Handed Axes -->
+  <rect x="284" y="126" width="182" height="146" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="296" y="144" font-size="11" font-weight="700" fill="#1d4ed8">Three.js (Right-Handed)</text>
+  <!-- Origin at (384, 212) -->
+  <line x1="384" y1="212" x2="384" y2="162" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="389" y="166" font-size="10.5" font-weight="700" fill="#15803d">+Y</text>
+  <line x1="384" y1="212" x2="334" y2="212" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arr-red)"/>
+  <text x="313" y="216" font-size="10.5" font-weight="700" fill="#b91c1c">-X</text>
+  <line x1="384" y1="212" x2="416" y2="184" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="418" y="182" font-size="10.5" font-weight="700" fill="#1d4ed8">+Z</text>
+  <!-- Triangle CCW -->
+  <polygon points="412,226 444,226 428,196" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <path d="M 433 215 A 6 6 0 1 0 423 215" fill="none" stroke="#15803d" stroke-width="1.4" marker-end="url(#arr-green)"/>
+  <text x="296" y="246" font-size="10" fill="#1e3a8a">CCW · SH normal * (-1, 1, 1)</text>
+  <text x="296" y="261" font-size="10" fill="#1e3a8a">Cubemap reflect * (-1, -1, 1)</text>
+
+  <!-- PANEL 2: Color Space & Lightmap Unpacking (Top-Right) -->
+  <rect x="498" y="74" width="458" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="514" y="98" font-size="13" font-weight="700" fill="#0f172a">2. Linear Color Space, Vertex Masks &amp; dLDR Lightmaps</text>
+  <text x="514" y="114" font-size="11" fill="#64748b">Inverting FBXLoader's sRGB curve on outline masks &amp; decoding Unity dLDR</text>
+
+  <!-- Transfer Curve Box -->
+  <rect x="514" y="126" width="218" height="146" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="524" y="142" font-size="10.5" font-weight="700" fill="#334155">Vertex Outline Mask (mask.r / g)</text>
+  <!-- Plot axes: origin (544, 246), width 150, height 90 -->
+  <line x1="544" y1="246" x2="704" y2="246" stroke="#64748b" stroke-width="1.2"/>
+  <line x1="544" y1="246" x2="544" y2="154" stroke="#64748b" stroke-width="1.2"/>
+  <!-- Grid -->
+  <line x1="544" y1="200" x2="704" y2="200" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+  <line x1="624" y1="246" x2="624" y2="154" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+  <!-- Straight linear line (recovered raw mask) -->
+  <line x1="544" y1="246" x2="698" y2="158" stroke="#16a34a" stroke-width="2.2"/>
+  <!-- Bent sRGB->linear curve (FBXLoader default) -->
+  <path d="M 544 246 Q 630 242 698 158" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3"/>
+  <!-- Annotation arrow between curves -->
+  <line x1="624" y1="227" x2="624" y2="205" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <text x="550" y="170" font-size="9.5" font-weight="700" fill="#15803d">Inverted back to raw</text>
+  <text x="630" y="238" font-size="9.5" font-weight="600" fill="#b91c1c">FBXLoader sRGB</text>
+  <text x="528" y="250" font-size="9" fill="#64748b">0</text>
+  <text x="694" y="258" font-size="9" fill="#64748b">1.0</text>
+  <text x="595" y="264" font-size="9.5" fill="#475569">Raw vertex channel</text>
+
+  <!-- dLDR Lightmap Decode Box -->
+  <rect x="744" y="126" width="196" height="146" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="756" y="144" font-size="10.5" font-weight="700" fill="#9a3412">Android dLDR Lightmap</text>
+  <text x="756" y="160" font-size="10" fill="#7c2d12">Raw Three.js (÷ π, dim):</text>
+  <rect x="756" y="166" width="172" height="22" rx="4" fill="url(#dldr-dark)" stroke="#9a3412" stroke-width="0.8"/>
+  <text x="842" y="203" text-anchor="middle" font-size="10" font-weight="700" fill="#c2410c">↓ × (π × 4.59482)</text>
+  <text x="756" y="218" font-size="10" fill="#7c2d12">Decoded linear ballroom:</text>
+  <rect x="756" y="224" width="172" height="22" rx="4" fill="url(#dldr-bright)" stroke="#ea580c" stroke-width="0.8"/>
+  <text x="756" y="261" font-size="9.5" fill="#9a3412">Matches Unity linear intensity</text>
+
+  <!-- PANEL 3: Multi-Pass Outlines & Saber Stencil (Bottom-Left) -->
+  <rect x="24" y="304" width="458" height="212" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="328" font-size="13" font-weight="700" fill="#0f172a">3. Multi-Pass Character Stack &amp; Saber Face Stencil</text>
+  <text x="40" y="344" font-size="11" fill="#64748b">Custom renderQueue sorting, stencilRef=20 fringe cutout &amp; extruded outlines</text>
+
+  <!-- Step A: Face writes stencil -->
+  <rect x="40" y="358" width="126" height="142" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="50" y="375" font-size="10.5" font-weight="700" fill="#334155">A. Face01 Pass</text>
+  <!-- Stylized face oval -->
+  <ellipse cx="103" cy="422" rx="30" ry="34" fill="#fde6d2" stroke="#d97706" stroke-width="1.2"/>
+  <!-- Stencil eye & brow zone -->
+  <rect x="81" y="405" width="44" height="20" rx="4" fill="#dbeafe" fill-opacity="0.7" stroke="#2563eb" stroke-dasharray="3,2"/>
+  <circle cx="93" cy="416" r="4.5" fill="#16a34a"/>
+  <circle cx="113" cy="416" r="4.5" fill="#16a34a"/>
+  <path d="M 86 408 Q 93 405 100 408" fill="none" stroke="#92400e" stroke-width="1.4"/>
+  <path d="M 106 408 Q 113 405 120 408" fill="none" stroke="#92400e" stroke-width="1.4"/>
+  <text x="50" y="474" font-size="9.5" font-weight="600" fill="#1d4ed8">Writes stencilRef = 20</text>
+  <text x="50" y="488" font-size="9.5" fill="#64748b">on eye/brow pixels</text>
+
+  <line x1="168" y1="428" x2="186" y2="428" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Step B: Hair reads stencil -->
+  <rect x="190" y="358" width="126" height="142" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="200" y="375" font-size="10.5" font-weight="700" fill="#1d4ed8">B. Hair01_A Pass</text>
+  <ellipse cx="253" cy="422" rx="30" ry="34" fill="#fde6d2" stroke="#d97706" stroke-width="1.2"/>
+  <!-- Bangs overlapping face -->
+  <path d="M 222 414 Q 228 380 253 382 Q 278 380 284 414 L 274 426 L 266 410 L 254 428 L 243 411 L 232 425 Z" fill="#facc15" fill-opacity="0.88" stroke="#ca8a04" stroke-width="1.2"/>
+  <!-- Eyes & brows showing THROUGH bangs! -->
+  <circle cx="243" cy="416" r="4.5" fill="#16a34a" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="263" cy="416" r="4.5" fill="#16a34a" stroke="#ffffff" stroke-width="1"/>
+  <path d="M 236 408 Q 243 405 250 408" fill="none" stroke="#78350f" stroke-width="1.6"/>
+  <path d="M 256 408 Q 263 405 270 408" fill="none" stroke="#78350f" stroke-width="1.6"/>
+  <text x="200" y="474" font-size="9.5" font-weight="600" fill="#1e3a8a">Tests stencil != 20</text>
+  <text x="200" y="488" font-size="9.5" fill="#475569">Brows show through</text>
+
+  <line x1="318" y1="428" x2="336" y2="428" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Step C: Extruded Outline -->
+  <rect x="340" y="358" width="126" height="142" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="350" y="375" font-size="10.5" font-weight="700" fill="#166534">C. Back-Face Outline</text>
+  <!-- Extruded dark shell behind -->
+  <ellipse cx="403" cy="422" rx="34" ry="38" fill="none" stroke="#451a03" stroke-width="3.5"/>
+  <ellipse cx="403" cy="422" rx="30" ry="34" fill="#fde6d2"/>
+  <path d="M 372 414 Q 378 380 403 382 Q 428 380 434 414 L 424 426 L 416 410 L 404 428 L 393 411 L 382 425 Z" fill="#facc15" stroke="#451a03" stroke-width="1.8"/>
+  <circle cx="393" cy="416" r="4.5" fill="#16a34a" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="413" cy="416" r="4.5" fill="#16a34a" stroke="#ffffff" stroke-width="1"/>
+  <text x="350" y="474" font-size="9.5" font-weight="600" fill="#14532d">Extrude +objectNormal</text>
+  <text x="350" y="488" font-size="9.5" fill="#475569">onBefore/AfterRender</text>
+
+  <!-- PANEL 4: HDR Layer-Split DOF & Bloom Composite (Bottom-Right) -->
+  <rect x="498" y="304" width="458" height="212" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="514" y="328" font-size="13" font-weight="700" fill="#0f172a">4. HDR Layer-Split Depth-of-Field &amp; Bloom Composite</text>
+  <text x="514" y="344" font-size="11" fill="#64748b">HalfFloatType targets separate blurred ballroom scenery from crisp NanoToon cast</text>
+
+  <!-- Pass 1: Sharp Scenery -->
+  <rect x="514" y="362" width="90" height="104" rx="6" fill="url(#bg-sharp)" stroke="#92400e" stroke-width="1.2"/>
+  <!-- Ballroom arches -->
+  <rect x="524" y="376" width="16" height="44" rx="8" fill="#fde68a" fill-opacity="0.55"/>
+  <rect x="551" y="372" width="18" height="48" rx="9" fill="#e2e8f0" fill-opacity="0.5"/>
+  <rect x="580" y="376" width="16" height="44" rx="8" fill="#fde68a" fill-opacity="0.55"/>
+  <line x1="514" y1="426" x2="604" y2="426" stroke="#fde68a" stroke-opacity="0.5"/>
+  <text x="559" y="484" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">1. Layer 1</text>
+  <text x="559" y="498" text-anchor="middle" font-size="9.5" fill="#64748b">Raw scenery</text>
+
+  <line x1="607" y1="414" x2="621" y2="414" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Pass 2: 3-level DOF Blur -->
+  <rect x="625" y="362" width="90" height="104" rx="6" fill="url(#bg-sharp)" stroke="#92400e" stroke-width="1.2"/>
+  <g filter="url(#dof-blur)">
+    <rect x="635" y="376" width="16" height="44" rx="8" fill="#fde68a" fill-opacity="0.7"/>
+    <rect x="662" y="372" width="18" height="48" rx="9" fill="#e2e8f0" fill-opacity="0.6"/>
+    <rect x="691" y="376" width="16" height="44" rx="8" fill="#fde68a" fill-opacity="0.7"/>
+  </g>
+  <text x="670" y="484" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">2. DOF Pyramid</text>
+  <text x="670" y="498" text-anchor="middle" font-size="9.5" fill="#64748b">60fps head focus</text>
+
+  <line x1="718" y1="414" x2="732" y2="414" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Pass 3: + Layer 0 Character -->
+  <rect x="736" y="362" width="90" height="104" rx="6" fill="url(#bg-sharp)" stroke="#2563eb" stroke-width="1.4"/>
+  <g filter="url(#dof-blur)">
+    <rect x="746" y="376" width="16" height="44" rx="8" fill="#fde68a" fill-opacity="0.65"/>
+    <rect x="773" y="372" width="18" height="48" rx="9" fill="#e2e8f0" fill-opacity="0.55"/>
+    <rect x="802" y="376" width="16" height="44" rx="8" fill="#fde68a" fill-opacity="0.65"/>
+  </g>
+  <!-- Crisp Mash silhouette on top -->
+  <circle cx="781" cy="396" r="12" fill="#f9a8d4" stroke="#451a03" stroke-width="1.3"/>
+  <path d="M 768 412 L 794 412 L 804 456 L 758 456 Z" fill="#f8fafc" stroke="#451a03" stroke-width="1.3"/>
+  <path d="M 761 446 L 801 446 L 804 456 L 758 456 Z" fill="#8b5cf6"/>
+  <text x="781" y="484" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">3. + Layer 0</text>
+  <text x="781" y="498" text-anchor="middle" font-size="9.5" fill="#64748b">Sharp NanoToon</text>
+
+  <line x1="829" y1="414" x2="843" y2="414" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <!-- Pass 4: + HDR Bloom -> sRGB -->
+  <rect x="847" y="362" width="94" height="104" rx="6" fill="url(#bg-sharp)" stroke="#ea580c" stroke-width="1.8"/>
+  <g filter="url(#dof-blur)">
+    <rect x="857" y="376" width="16" height="44" rx="8" fill="#fde68a" fill-opacity="0.75"/>
+    <rect x="884" y="372" width="18" height="48" rx="9" fill="#e2e8f0" fill-opacity="0.65"/>
+    <rect x="913" y="376" width="16" height="44" rx="8" fill="#fde68a" fill-opacity="0.75"/>
+  </g>
+  <rect x="847" y="362" width="94" height="104" rx="6" fill="url(#bloom-glow)"/>
+  <circle cx="894" cy="396" r="12" fill="#fbcfe8" stroke="#451a03" stroke-width="1.3"/>
+  <path d="M 881 412 L 907 412 L 917 456 L 871 456 Z" fill="#ffffff" stroke="#451a03" stroke-width="1.3"/>
+  <path d="M 874 446 L 914 446 L 917 456 L 871 456 Z" fill="#8b5cf6"/>
+  <text x="894" y="484" text-anchor="middle" font-size="10" font-weight="700" fill="#c2410c">4. + HDR Bloom</text>
+  <text x="894" y="498" text-anchor="middle" font-size="9.5" fill="#64748b">Final sRGB frame</text>
+</svg>

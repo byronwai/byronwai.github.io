@@ -300,6 +300,8 @@ Moving across engines forced a few specific changes:
 - **Unity render queues, stencil masks, and multi-pass shaders.** `Three.js` has no built-in concept of Unity's `RenderQueue` or multi-pass SubShaders. `dancer.js` overrides `renderer.setTransparentSort` to sort by each material's recovered `renderQueue`, enables a stencil buffer on both the WebGL canvas and post-processing targets so Saber's face (`stencilRef = 20`) masks her front hair fringe and lets her eyes and brows show through, and uses `onBeforeRender` / `onAfterRender` with `renderer.renderBufferDirect` to run NanoToon's depth prepass and back-face extruded outlines.
 - **Offline baking for animations and particles.** Rebuilding Unity's `Animator`, `Timeline`, and `ParticleSystem` runtimes in JS would have been a project in itself. Headless Unity batch jobs instead bake skeletal motions at 30 fps (quantized binary tracks inside JSON), camera and head-focus tracks at 60 fps, and ambient/VFX particle systems via `ParticleSystemRenderer.BakeMesh`. Compacting those bakes lets the browser draw 1,255 Act II ballroom emitters in two or three draw calls, or 1,033 outdoor plaza emitters in three.
 
+![Four visual and math transformations from Unity 2018.4 to WebGL: coordinate X-mirroring, sRGB vertex-mask unpacking and dLDR lightmaps, Saber face stencil and outlines, and HDR layer-split DOF and bloom]({{ site.baseurl }}/assets/images/fgo-waltz/unity-to-webgl-transforms.png)
+
 What actually runs live in WebGL today is split across a handful of focused modules:
 
 - **Characters (`dancer.js`, `character-toon.js`):** Patches `THREE.MeshToonMaterial` via `onBeforeCompile` with the recovered **NanoToon** fragment math: `smoothstep` two-tone shadow bands (`toonMain` / `toonShade`), the 4-channel `gradeMap` mask, per-stage directional key light, flat ambient or 7-vector L2 spherical-harmonics sky probes, all three MatCap blend modes, head-relative reflection cubemaps, specular and rim highlights, two-sided lining textures, and vertex-masked outlines.
@@ -311,7 +313,9 @@ Since the meshes, textures, shader constants, lightmaps, and camera lenses all c
 
 ### Why model shading looks totally different in game vs. viewer mode
 
-Compare the in-dance capture at the top of this post with the standalone viewer capture (`model.fgowaltz.workers.dev`) in Section 1: Mash looks cel-shaded and bright in the game, yet matte and softly shaded in the viewer. That difference is intentional, and comes from three things:
+Compare the in-dance capture at the top of this post with the standalone viewer capture (`model.fgowaltz.workers.dev`) in Section 1: Mash looks cel-shaded and bright in the game, yet matte and softly shaded in the viewer. Putting both renders of `Ch001_0001` side by side makes the shader difference obvious:
+
+![Side-by-side visual shading breakdown of Ch001_0001 Mash in the standalone PBR viewer vs. in-game NanoToon with N dot L response curve]({{ site.baseurl }}/assets/images/fgo-waltz/shading-visual-compare.png)
 
 ![Comparison of model shading pipelines across In-Game Dance, In-Game Dressing Room, and Standalone Model Viewer]({{ site.baseurl }}/assets/images/fgo-waltz/game-vs-viewer-shading.png)
 
