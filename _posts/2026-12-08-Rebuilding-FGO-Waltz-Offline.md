@@ -4,7 +4,6 @@ title: "Rebuilding FGO Waltz Offline"
 date: 2026-12-08 08:00:00 +0000
 slug: "Rebuilding-FGO-Waltz-Offline"
 tags: [Game Preservation, Reverse Engineering, Cloudflare Workers, PWA, Multi-Agent, Three.js]
-mermaid: true
 ---
 
 *Fate/Grand Order Waltz in the MOONLIGHT/LOSTROOM* was a 3D rhythm game starring Mash Kyrielight. DELiGHTWORKS and Aniplex released it on August 11, 2020 as a free 5th-anniversary gift for *Fate/Grand Order* players. There was no gacha and no in-app purchases. You unlocked every song, stage, and dress just by playing. It launched with a 550,000-download cap, later opened up across three chapters (*Prelude*, *Interlude*, and *Finale*), and shut down on July 26, 2021, right before FGO's 6th anniversary. Because it was built as a limited-time anniversary project rather than an ongoing service, it was pulled from app stores once the year was up.
@@ -42,19 +41,7 @@ Over about a month (513 commits on `main` across 30 integration rounds, plus a w
 
 `web/` is the product. There is no build step to run it locally: `node src/serve_web.cjs` serves the directory straight to the browser. Everything else in the repo (Python/Unity/Blender exporters, the Android WebView wrapper, the Worker build script, and 115 Playwright verifiers) either generates assets for `web/` or packages and tests it.
 
-<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; align-items:center; margin:1.25rem 0;">
-  <div class="mermaid">
-flowchart TD
-    A["Pristine 1.2.2 APK + 142 Bundles"] --> B["Offline Exporters (UnityPy / Blender / FFmpeg)"]
-    B --> C["web/ Runtime (67 ES Modules + web/assets/)"]
-    C --> D["game.fgowaltz.workers.dev (PWA)"]
-    C --> E["Offline Android WebView APK (~646 MB)"]
-    B --> F["model.fgowaltz.workers.dev (GLB / VRM Kit)"]
-  </div>
-  <figure style="margin:0;">
-    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/arch-overview.svg" alt="Overall system architecture from recovered Unity bundles to vanilla JS runtime and 3 shipping targets" style="width:100%; height:auto; display:block;">
-  </figure>
-</div>
+![Overall system architecture from recovered Unity bundles to vanilla JS runtime and 3 shipping targets]({{ site.baseurl }}/assets/images/fgo-waltz/arch-overview.png)
 
 ### Inside `web/`: 67 ES modules, 13.6k lines, no bundler
 
@@ -72,24 +59,7 @@ flowchart TD
 
 A module table shows what exists, not how the pieces actually stay in sync while you play. Here is what happens from the moment you tap **Tap to Start** until your rank is saved:
 
-<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; align-items:center; margin:1.25rem 0;">
-  <div class="mermaid">
-flowchart TD
-    START["Mode selects quest (Promenade / Exhibition / Free Play)"] --> PLAY["play(): new Dance(song, chart, skills)"]
-    PLAY --> CLK["Master Clock: audio.currentTime"]
-    CLK --> INPUT["Pointer / Key input + inputOffset (0.22s flick window)"]
-    INPUT --> ENG["engine.js: dance.update(t) -> mode(), outfit(), Unison, Trick"]
-    ENG -->|Normal / Unison / Trick| DRAW["dancer.js: stage3d.draw(now, outfit, mode) + cloth + DOF + noteHits"]
-    ENG -->|Master Skill triggered| MASTER["Pause song -> masterClock free-tap -> crossfade back"]
-    MASTER --> CLK
-    DRAW -->|Next frame| CLK
-    DRAW -->|Song ends| FINISH["showResults(): grade (C..SSSS), missions, DP"]
-    FINISH --> SAVE["save-store.js: stamp savedAt -> localStorage + Android SaveStore"]
-  </div>
-  <figure style="margin:0;">
-    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/game-loop-flow.svg" alt="Detailed inter-relationship of modes, master clock, rhythm engine, 3D render pass, and durable saves" style="width:100%; height:auto; display:block;">
-  </figure>
-</div>
+![Detailed inter-relationship of modes, master clock, rhythm engine, 3D render pass, and durable saves]({{ site.baseurl }}/assets/images/fgo-waltz/game-loop-flow.png)
 
 1. **One master clock (`audio.currentTime`).** Every frame in `app.js`'s `requestAnimationFrame(draw)` loop reads `const now = audio.currentTime`. The 3D dancer animation, camera track, cloth physics, note approach rings, Unison cut-ins, and voice cues all sample that same timestamp. If a phone drops frames, visuals skip ahead to match the music instead of drifting out of sync with the chart. The only exception is Master Skill: triggering it pauses the song, runs a dedicated `masterClock` for the free-tapping (`連打`) cut-in, captures the last frame via `stage3d.crossfade.capture()`, and crossfades back when the song resumes.
 2. **Pure rhythm engine (`engine.js`) separated from rendering.** `Dance` holds all gameplay rules: beat/frame judgement offsets, combo, Perfect/Great/Good/Miss counts, Unison gauge (`10,000` points per level), active `mode(time)` (`dance`, `unison`, `return`, `bonus`, or `master`), and active `outfit(time)` (default or Trick dress `1`/`2`/`3` until `trickEnd`). Before calling `dance.update()`, `app.js` holds the judgement clock back by up to `0.22 s` while an active touch is being classified as a tap or directional Trick flick, then subtracts the player's calibrated `inputOffset()`. Because `Dance` has zero DOM or Three.js dependencies, the automated progression verifier can simulate all 89 quest/chart combinations in Node using the exact same code the browser runs.
@@ -133,20 +103,7 @@ While the main goal was preserving the original release faithfully, rebuilding t
 
 If you list the branches (`lane/L1-saves`, `lane/L2-android`, `lane/L3-web`, `lane/L4-model-kit`, `lane/L5d-ready`, `lane/L6-wardrobe`, `lane/L7-i18n`, `lane/L8-il2cpp`), it looks heavy for a fan project. We ended up there because multiple AI coding agents were working on the repo at the same time.
 
-<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; align-items:center; margin:1.25rem 0;">
-  <div class="mermaid">
-flowchart TD
-    L0["Claude Opus (L0 Brain & QA)"] -->|Dispatch lanes| GPT["GPT (Sol, Astra, Codex): L1, L2, UI/UX, AR/VFX"]
-    L0 -->|Dispatch lanes| GLM["GLM (5.3 / Flash): L8 IL2CPP, L4, L5, L6, L7"]
-    GPT -->|Worktrees + Contracts C1-C5| GATE["L0 Review & 110/110 Verifier Suite"]
-    GLM -->|Worktrees + Contracts C1-C5| GATE
-    GATE -->|Pass| MAIN["main -> GitHub Actions -> Workers"]
-    GATE -->|Fail / Regress| L0
-  </div>
-  <figure style="margin:0;">
-    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/multi-track-agents.svg" alt="Multi-agent and multi-track workflow showing Claude Opus as L0 brain and GPT and GLM workers" style="width:100%; height:auto; display:block;">
-  </figure>
-</div>
+![Multi-agent and multi-track workflow showing Claude Opus as L0 brain and GPT and GLM workers]({{ site.baseurl }}/assets/images/fgo-waltz/multi-track-agents.png)
 
 ### Why the lanes had to be isolated
 
@@ -170,34 +127,7 @@ So `docs/LLM-DEVELOPMENT-GUIDE.md` set six ground rules:
 
 Opus did not call GPT or GLM over a live RPC API. Instead, orchestration ran asynchronously through git and markdown files in the repo, with me acting as the relay between sessions. Each round followed the same closed loop:
 
-```mermaid
-sequenceDiagram
-    participant U as Owner (Human)
-    participant O as Claude Opus (L0 Brain / QA)
-    participant G as GPT (Sol / Astra)
-    participant Z as GLM (5.3 / Flash)
-    participant CI as GitHub Actions -> Workers
-
-    U->>O: Report bugs, QA sheets, or next milestone
-    O->>O: Split into disjoint lanes + update KICKOFF-PROMPTS.md
-    O-->>U: Ready-to-paste lane prompts (worktree, port, Done-when)
-    par Parallel isolated worktrees
-        U->>G: Start GPT session (L1 / L2 / L3-iphone / L5e / L4-render)
-        G->>G: Edit owned files, run verifiers, log evidence/runs/
-        G-->>O: Commit lane branch + mark "Ready to merge" in docs/lanes/
-    and
-        U->>Z: Start GLM session (L4 / L5a / L5d / L6 / L7 / L8)
-        Z->>Z: Edit owned files, run sweeps, log evidence/runs/
-        Z-->>O: Commit lane branch + mark "Ready to merge" in docs/lanes/
-    end
-    O->>O: Audit diffs & evidence, resolve hot-file hooks, run 110-test suite
-    alt Suite fails or regression found
-        O-->>U: Hold back branch + write targeted fix prompt for next round
-    else All checks green
-        O->>CI: Merge to main & push
-        CI-->>U: Minify (esbuild), verify contracts, deploy & check live SHA-1
-    end
-```
+![How Claude Opus orchestrated GPT and GLM via KICKOFF-PROMPTS.md, isolated git worktrees, and the L0 review gate]({{ site.baseurl }}/assets/images/fgo-waltz/opus-orchestration.png)
 
 That setup gave us the benefits of a multi-agent team without letting models step on each other: Opus stayed focused on architecture, contracts, diffs, and regressions (even holding back branches like `L3-back` in round 24 or `L3-lang` in round 19 when the full suite caught a failure), while GPT and GLM worked in parallel on separate worktrees and ports.
 
@@ -315,21 +245,7 @@ Once all 142 bundles were recovered and unpacked into `web/assets/`, there was n
 
 Cloudflare Workers Static Assets gives the free tier **20,000 files** and **25 MiB per file**. The full game sits at **2,510 files** and **877.7 MiB** total, with the largest file (`Bnd023.fbx`) at **23.12 MiB** (`Bnd022.fbx` is `21.42 MiB` and `Bnd021.fbx` is `21.34 MiB`).
 
-<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; align-items:center; margin:1.25rem 0;">
-  <div class="mermaid">
-flowchart TD
-    REQ["Browser Request"] --> SW{"web/sw.js"}
-    SW -->|HTML / JS / CSS| NET["Network-First (1 copy/path offline)"]
-    SW -->|/assets/**| CACHE["Cache-First on Demand (-assets)"]
-    SW -->|Media Range Request| FULL["Strip Range -> Fetch 200 -> Cache"]
-    FULL --> SLICE["blob.slice() -> 206 Partial Content"]
-    NET --> CF["Cloudflare Static Assets (2,510 files)"]
-    CACHE --> CF
-  </div>
-  <figure style="margin:0;">
-    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/worker-sw-flow.svg" alt="Cloudflare Workers CI build pipeline and Service Worker caching plus local 206 range slicing" style="width:100%; height:auto; display:block;">
-  </figure>
-</div>
+![Cloudflare Workers CI build pipeline and Service Worker caching plus local 206 range slicing]({{ site.baseurl }}/assets/images/fgo-waltz/worker-sw-flow.png)
 
 ### Build, verify, and deploy in CI
 
