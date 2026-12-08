@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" width="980" height="540" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <!-- Outer card -->
+  <rect width="980" height="540" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="36" font-size="18" font-weight="700" fill="#0f172a">Four Real Bugs That Broke the Build — Visualized Before &amp; After</text>
+  <text x="28" y="56" font-size="12.5" fill="#64748b">Main-thread ANR freezes, sRGB watermark washout, Service Worker mixed builds, and IL2CPP's +5-byte anti-dump shift</text>
+
+  <!-- PANEL 1: 730,023 FBXLoader Warnings ANR (Top-Left) -->
+  <rect x="24" y="74" width="458" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="98" font-size="13" font-weight="700" fill="#0f172a">1. 730,023 FBXLoader Warnings → 13 s Android ANR</text>
+  <text x="40" y="114" font-size="11" fill="#64748b">Per-vertex NoMappingInformation console.warn froze Pixel 6a WebView main thread</text>
+
+  <!-- Timeline ruler -->
+  <text x="40" y="138" font-size="10.5" font-weight="700" fill="#991b1b">Before: &gt;13,000 ms main-thread freeze (ANR timeout)</text>
+  <rect x="40" y="144" width="424" height="28" rx="5" fill="#fee2e2" stroke="#f87171"/>
+  <rect x="40" y="144" width="54" height="28" rx="5" fill="#3b82f6"/>
+  <text x="67" y="162" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">Parse</text>
+  <rect x="94" y="144" width="370" height="28" rx="5" fill="#ef4444"/>
+  <text x="279" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">730,023 × console.warn("NoMappingInformation") — Frozen!</text>
+
+  <!-- After timeline -->
+  <text x="40" y="198" font-size="10.5" font-weight="700" fill="#166534">After: ~2,200 ms cold load (-83%, identical geometry hashes)</text>
+  <rect x="40" y="204" width="424" height="28" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="40" y="204" width="72" height="28" rx="5" fill="#22c55e"/>
+  <text x="76" y="222" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">~2.2 s</text>
+  <text x="124" y="222" font-size="10" fill="#15803d">0 warnings · interactive dance starts immediately</text>
+
+  <!-- Axis ticks -->
+  <line x1="40" y1="246" x2="464" y2="246" stroke="#94a3b8" stroke-width="1"/>
+  <text x="40" y="260" font-size="9.5" fill="#64748b">0 s</text>
+  <text x="180" y="260" font-size="9.5" fill="#64748b">4 s</text>
+  <text x="320" y="260" font-size="9.5" fill="#64748b">8 s</text>
+  <text x="434" y="260" font-size="9.5" fill="#dc2626" font-weight="700">13+ s</text>
+
+  <!-- PANEL 2: Linear vs sRGB UI Compositing (Top-Right) -->
+  <rect x="498" y="74" width="458" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="514" y="98" font-size="13" font-weight="700" fill="#0f172a">2. Unity Linear vs. Browser sRGB UI Compositing</text>
+  <text x="514" y="114" font-size="11" fill="#64748b">Low-alpha loading watermark (α ≤ 25/255) vanished in HTML/CSS sRGB blending</text>
+
+  <!-- Left swatch: Browser sRGB (barely visible) -->
+  <rect x="514" y="130" width="186" height="114" rx="8" fill="#171b2e" stroke="#f87171" stroke-width="1.5"/>
+  <text x="524" y="147" font-size="10" font-weight="700" fill="#fca5a5">Browser sRGB blend</text>
+  <!-- Very faint watermark (simulates alpha <= 25/255 in sRGB) -->
+  <circle cx="607" cy="188" r="28" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+  <text x="607" y="193" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff" fill-opacity="0.09">WALTZ</text>
+  <text x="607" y="232" text-anchor="middle" font-size="9.5" fill="#94a3b8">α = 25/255 → barely visible</text>
+
+  <line x1="705" y1="186" x2="747" y2="186" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="726" y="175" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">Linear</text>
+  <text x="726" y="201" text-anchor="middle" font-size="8.5" fill="#64748b">pre-bake</text>
+
+  <!-- Right swatch: Unity Linear pre-composite (clear) -->
+  <rect x="754" y="130" width="186" height="114" rx="8" fill="#171b2e" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="764" y="147" font-size="10" font-weight="700" fill="#86efac">Linear-space composite</text>
+  <!-- Clear visible watermark (linear blend boosts dark-on-light/light-on-dark midtones) -->
+  <circle cx="847" cy="188" r="28" fill="none" stroke="#e2e8f0" stroke-opacity="0.34" stroke-width="2"/>
+  <text x="847" y="193" text-anchor="middle" font-size="14" font-weight="700" fill="#f8fafc" fill-opacity="0.38">WALTZ</text>
+  <text x="847" y="232" text-anchor="middle" font-size="9.5" fill="#86efac">Matches Android device footage</text>
+
+  <text x="514" y="266" font-size="10.5" fill="#475569">Static UI layers are pre-composited in linear space (m_ActiveColorSpace = 1) at export.</text>
+
+  <!-- PANEL 3: Service Worker Mixed-Build Bug (Bottom-Left) -->
+  <rect x="24" y="304" width="458" height="212" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="328" font-size="13" font-weight="700" fill="#0f172a">3. Service Worker Mixed-Build Bug (sw.js)</text>
+  <text x="40" y="344" font-size="11" fill="#64748b">Stale-while-revalidate paired new HTML with old CSS, breaking Desktop Chrome</text>
+
+  <!-- Before: Mixed v2 HTML + v1 CSS -->
+  <rect x="40" y="358" width="188" height="142" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="50" y="375" font-size="10" font-weight="700" fill="#991b1b">Before: Stale-While-Revalidate</text>
+  <!-- Pills for mixed files -->
+  <rect x="50" y="382" width="80" height="18" rx="4" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="90" y="394" text-anchor="middle" font-size="9" font-weight="700" fill="#1e40af">index.html v2</text>
+  <rect x="136" y="382" width="82" height="18" rx="4" fill="#fee2e2" stroke="#ef4444"/>
+  <text x="177" y="394" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">exhibition.css v1</text>
+  <!-- Broken screen mockup -->
+  <rect x="50" y="408" width="168" height="62" rx="5" fill="#0f172a"/>
+  <rect x="64" y="418" width="140" height="42" rx="4" fill="#fef2f2" stroke="#ef4444"/>
+  <text x="134" y="434" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">⚠ iOS 16.4 Unsupported</text>
+  <text x="134" y="449" text-anchor="middle" font-size="8.5" fill="#7f1d1d">(shown on Desktop Chrome!)</text>
+  <text x="50" y="488" font-size="9.5" fill="#b91c1c">v1 CSS lacked hide rule for popup</text>
+
+  <line x1="232" y1="428" x2="270" y2="428" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="251" y="418" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">Network</text>
+  <text x="251" y="443" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">First</text>
+
+  <!-- After: Atomic v2 + v2 -->
+  <rect x="276" y="358" width="190" height="142" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="286" y="375" font-size="10" font-weight="700" fill="#166534">After: Network-First Shell</text>
+  <rect x="286" y="382" width="80" height="18" rx="4" fill="#dcfce7" stroke="#22c55e"/>
+  <text x="326" y="394" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">index.html v2</text>
+  <rect x="372" y="382" width="84" height="18" rx="4" fill="#dcfce7" stroke="#22c55e"/>
+  <text x="414" y="394" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">exhibition.css v2</text>
+  <!-- Clean screen mockup -->
+  <rect x="286" y="408" width="170" height="62" rx="5" fill="#1e1b4b"/>
+  <text x="371" y="434" text-anchor="middle" font-size="11" font-weight="700" fill="#fde68a">FGO Waltz Offline</text>
+  <text x="371" y="452" text-anchor="middle" font-size="9" fill="#bfdbfe">Touch Screen</text>
+  <text x="286" y="488" font-size="9.5" fill="#15803d">1 unversioned copy/path · no mixing</text>
+
+  <!-- PANEL 4: IL2CPP +5-Byte Anti-Dump Shift (Bottom-Right) -->
+  <rect x="498" y="304" width="458" height="212" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="514" y="328" font-size="13" font-weight="700" fill="#0f172a">4. IL2CPP global-metadata.dat +5-Byte Anti-Dump Shift</text>
+  <text x="514" y="344" font-size="11" fill="#64748b">Header offsets from the events table onward were shifted 5 bytes early (Lane L8)</text>
+
+  <!-- Byte strip ruler -->
+  <text x="514" y="370" font-size="10" font-weight="700" fill="#991b1b">Standard Il2CppDumper (reads at offset N → crashes with duplicate key -256):</text>
+  <rect x="514" y="378" width="60" height="28" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="544" y="396" text-anchor="middle" font-size="9.5" fill="#475569">...hdr</text>
+  <rect x="574" y="378" width="48" height="28" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="598" y="396" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">+5B pad</text>
+  <rect x="622" y="378" width="104" height="28" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="674" y="396" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e40af">events table</text>
+  <rect x="726" y="378" width="104" height="28" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="778" y="396" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3730a3">properties</text>
+  <rect x="830" y="378" width="110" height="28" fill="#f3e8ff" stroke="#a855f7"/>
+  <text x="885" y="396" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6b21a8">methods (29 tbls)</text>
+
+  <!-- Misaligned pointer -->
+  <line x1="574" y1="422" x2="574" y2="410" stroke="#dc2626" stroke-width="2"/>
+  <text x="514" y="434" font-size="9.5" font-weight="700" fill="#b91c1c">↑ Unshifted read (off by -5 B)</text>
+
+  <!-- Shifted +5B pointer -->
+  <path d="M 574 446 L 622 446 L 622 412" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="632" y="450" font-size="10" font-weight="700" fill="#15803d">Add +5 bytes → lands cleanly on events table</text>
+
+  <!-- Result badge -->
+  <rect x="514" y="466" width="426" height="36" rx="7" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="727" y="488" text-anchor="middle" font-size="9.8" font-weight="700" fill="#14532d">Recovered: 29/29 tables · 55 assemblies · 7,617 types · 47,614 methods (100% match)</text>
+</svg>

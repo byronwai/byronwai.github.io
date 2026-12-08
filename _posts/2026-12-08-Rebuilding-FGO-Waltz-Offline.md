@@ -197,6 +197,8 @@ By then, all **142 remote Addressables bundles** had been recovered and passed o
 - `L5-perf` and `L4-render` cut cloth bone matrix work by **30.6%** with identical output, cut DOF from two scene-matrix traversals to one, fixed wide-window desktop render resolution (previously capped on width instead of the short side, which rendered 918×430 in a 1885×885 window), and preloaded Trick actors.
 - `L3-clean30` and `L0` turned on pinned `esbuild@0.28.2` minification in CI (**-39.61% raw / -31.04% gzip / -27.80% Brotli** JS), brought the desktop suite to **110/110**, passed **30/30** immediate force-stop Android durability trials across three APK upgrades, and archived the untouched 1.2.2 base APK in a private GitHub release.
 
+![Stage 4 and 5 before-and-after visual fixes: hit-burst aspect ratio, wide-window desktop resolution cap, iOS AAC 0.00 ms priming alignment, and performance/payload reductions]({{ site.baseurl }}/assets/images/fgo-waltz/mobile-and-perf-fixes.png)
+
 ---
 
 ## 4. The hiccups (what actually broke)
@@ -208,6 +210,8 @@ By then, all **142 remote Addressables bundles** had been recovered and passed o
 5. **The Service Worker mixed-build bug.** Desktop Chrome suddenly showed the *iOS 16.4 unsupported browser* popup over an empty title screen. `sw.js` fetched `index.html` network-first, but served CSS and JS stale-while-revalidate with `ignoreSearch: true`. That paired a new `index.html` with an older cached `exhibition.css` that did not have the rule hiding `#unsupported-ios`. Switching shell and code to **network-first** with one unversioned copy per path stopped builds from mixing.
 6. **IL2CPP's anti-dump `+5`-byte shift.** Standard `Il2CppDumper` crashed on `global-metadata.dat` with `duplicate key -256`. Lane `L8` found that the header offsets were shifted **5 bytes early** starting from the `events` table; adding 5 bytes parsed all 29 tables with zero errors.
 7. **Cloudflare edge lag and HTTP `200` on `Range` requests.** Two live-deploy quirks came up on Workers: the Singapore (`SIN`) PoP occasionally took **40–53 minutes** to serve newly deployed files after a green CI run, and static assets returned `200 OK` instead of `206 Partial Content` on `Range` requests for audio and video.
+
+![Four real bugs visualized before and after: 730k FBXLoader warnings ANR, Unity linear vs browser sRGB watermark washout, Service Worker mixed-build popup, and IL2CPP +5-byte metadata shift]({{ site.baseurl }}/assets/images/fgo-waltz/hiccups-before-after.png)
 
 ---
 

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" width="980" height="540" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <filter id="pixel-blur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="1.7"/>
+    </filter>
+  </defs>
+
+  <!-- Outer card -->
+  <rect width="980" height="540" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="28" y="36" font-size="18" font-weight="700" fill="#0f172a">Stage 4–5 Visual &amp; Engineering Fixes: Before → After</text>
+  <text x="28" y="56" font-size="12.5" fill="#64748b">How viewport aspect distortion, wide-window blur, iOS AAC drift, and frame budgets were fixed before acceptance</text>
+
+  <!-- PANEL 1: Hit-Burst Aspect Stretching (Top-Left) -->
+  <rect x="24" y="74" width="458" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="98" font-size="13" font-weight="700" fill="#0f172a">1. Hit-Burst Aspect Distortion (L3-iphone)</text>
+  <text x="40" y="114" font-size="11" fill="#64748b">Stretched ovals (0.80–3.16×) fixed to 1.000× circles via contained 1080×1920 cam</text>
+
+  <!-- Before: Wide viewport stretching ring -->
+  <rect x="40" y="128" width="182" height="104" rx="7" fill="#1e1b2e" stroke="#f87171" stroke-width="1.5"/>
+  <text x="50" y="144" font-size="10" font-weight="700" fill="#fca5a5">Before (viewport-stretched)</text>
+  <!-- Stretched horizontal ellipse hit burst -->
+  <ellipse cx="131" cy="184" rx="58" ry="20" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-opacity="0.45"/>
+  <ellipse cx="131" cy="184" rx="44" ry="15" fill="none" stroke="#fde047" stroke-width="2"/>
+  <ellipse cx="131" cy="184" rx="22" ry="7.5" fill="#fef08a" fill-opacity="0.35" stroke="#ffffff" stroke-width="1.4"/>
+  <text x="131" y="222" text-anchor="middle" font-size="9.5" fill="#fca5a5">Aspect ratio: 0.80× to 3.16×</text>
+
+  <line x1="227" y1="180" x2="275" y2="180" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="251" y="170" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">1080×1920</text>
+  <text x="251" y="196" text-anchor="middle" font-size="9" fill="#64748b">contained</text>
+
+  <!-- After: Contained 9:16 camera with perfect circle -->
+  <rect x="282" y="128" width="182" height="104" rx="7" fill="#1e1b2e" stroke="#4ade80" stroke-width="1.5"/>
+  <rect x="339" y="132" width="68" height="96" rx="3" fill="#2e264a" stroke="#60a5fa" stroke-dasharray="3,2"/>
+  <text x="292" y="144" font-size="10" font-weight="700" fill="#86efac">After</text>
+  <!-- Perfect circular hit burst -->
+  <circle cx="373" cy="182" r="24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-opacity="0.5"/>
+  <circle cx="373" cy="182" r="17" fill="none" stroke="#fde047" stroke-width="2"/>
+  <circle cx="373" cy="182" r="8" fill="#fef08a" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.4"/>
+  <text x="373" y="222" text-anchor="middle" font-size="9.5" fill="#86efac">Aspect ratio: 1.000×</text>
+
+  <text x="40" y="254" font-size="10.5" fill="#475569">Also replaced 100dvh with JS --app-height + 28 px standalone PWA status clearance.</text>
+  <text x="40" y="270" font-size="10.5" fill="#64748b">Verified across portrait phones, iPads, and ultrawide desktop windows.</text>
+
+  <!-- PANEL 2: Wide-Window Render Resolution (Top-Right) -->
+  <rect x="498" y="74" width="458" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="514" y="98" font-size="13" font-weight="700" fill="#0f172a">2. Wide-Window Desktop Resolution Cap (L4-render)</text>
+  <text x="514" y="114" font-size="11" fill="#64748b">Capping on width instead of short side rendered 918×430 inside a 1885×885 window</text>
+
+  <!-- Before: Blurry upscaled -->
+  <rect x="514" y="128" width="186" height="104" rx="7" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="524" y="144" font-size="10" font-weight="700" fill="#991b1b">Before: cap on width</text>
+  <!-- Blurred silhouette + coarse pixel grid -->
+  <g filter="url(#pixel-blur)">
+    <rect x="530" y="152" width="154" height="56" rx="4" fill="#c2782d"/>
+    <circle cx="607" cy="168" r="10" fill="#fbcfe8"/>
+    <path d="M 596 179 L 618 179 L 624 205 L 590 205 Z" fill="#ffffff"/>
+  </g>
+  <text x="607" y="222" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b91c1c">918 × 430 upscaled (blurry)</text>
+
+  <line x1="705" y1="180" x2="747" y2="180" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="726" y="170" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">Cap</text>
+  <text x="726" y="196" text-anchor="middle" font-size="9" fill="#64748b">short side</text>
+
+  <!-- After: Crisp full resolution -->
+  <rect x="754" y="128" width="186" height="104" rx="7" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="764" y="144" font-size="10" font-weight="700" fill="#166534">After: cap on short side</text>
+  <rect x="770" y="152" width="154" height="56" rx="4" fill="#c2782d"/>
+  <circle cx="847" cy="168" r="10" fill="#fbcfe8" stroke="#451a03" stroke-width="1.2"/>
+  <path d="M 836 179 L 858 179 L 864 205 L 830 205 Z" fill="#ffffff" stroke="#451a03" stroke-width="1.2"/>
+  <path d="M 832 199 L 862 199 L 864 205 L 830 205 Z" fill="#8b5cf6"/>
+  <text x="847" y="222" text-anchor="middle" font-size="9.5" font-weight="600" fill="#15803d">1885 × 885 native sharp</text>
+
+  <text x="514" y="254" font-size="10.5" fill="#475569">DOF blur kernel also scales by CSS pixels so blur radius stays identical</text>
+  <text x="514" y="270" font-size="10.5" fill="#64748b">between a 402 px phone and a 1885 px desktop monitor.</text>
+
+  <!-- PANEL 3: iOS AAC Priming Waveform Alignment (Bottom-Left) -->
+  <rect x="24" y="304" width="458" height="212" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="328" font-size="13" font-weight="700" fill="#0f172a">3. iOS AAC (.m4a) Priming Offset Alignment (L5-audio)</text>
+  <text x="40" y="344" font-size="11" fill="#64748b">406 iOS Safari fallback tracks locked to 0.00 ms against Ogg Opus via 48 kHz edit lists</text>
+
+  <!-- Before waveform: shifted -->
+  <rect x="40" y="356" width="424" height="68" rx="7" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="52" y="372" font-size="10" font-weight="700" fill="#991b1b">Before: Default AAC encoder priming delay (~21 ms late vs. chart beat)</text>
+  <!-- Beat grid marker -->
+  <line x1="168" y1="378" x2="168" y2="418" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="3,2"/>
+  <text x="128" y="388" font-size="9" font-weight="700" fill="#1d4ed8">Beat 0</text>
+  <!-- Ogg reference peak at x=168 -->
+  <polyline points="52,400 144,400 156,396 168,380 180,414 192,390 204,404 220,400 450,400" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <!-- Shifted AAC peak at x=196 (+28px) -->
+  <polyline points="52,402 172,402 184,398 196,382 208,416 220,392 232,406 248,402 450,402" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2"/>
+  <text x="308" y="395" font-size="9.5" font-weight="700" fill="#b91c1c">AAC .m4a lags behind Ogg</text>
+
+  <!-- After waveform: 0.00 ms locked -->
+  <rect x="40" y="434" width="424" height="68" rx="7" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="52" y="450" font-size="10" font-weight="700" fill="#166534">After: 48 kHz movie timescale + AAC priming edit list (0.00 ms offset)</text>
+  <line x1="168" y1="456" x2="168" y2="496" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="3,2"/>
+  <text x="128" y="466" font-size="9" font-weight="700" fill="#1d4ed8">Beat 0</text>
+  <!-- Overlapping Ogg & AAC peaks -->
+  <polyline points="52,478 144,478 156,474 168,458 180,492 192,468 204,482 220,478 450,478" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-opacity="0.6"/>
+  <polyline points="52,478 144,478 156,474 168,458 180,492 192,468 204,482 220,478 450,478" fill="none" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <text x="292" y="473" font-size="9.5" font-weight="700" fill="#15803d">0.00 ms correlation (48 kHz)</text>
+
+  <!-- PANEL 4: Stage 5 Performance & Bundle Wins (Bottom-Right) -->
+  <rect x="498" y="304" width="458" height="212" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="514" y="328" font-size="13" font-weight="700" fill="#0f172a">4. Stage 5 Performance &amp; Payload Reductions</text>
+  <text x="514" y="344" font-size="11" fill="#64748b">Measured wins from L5-perf, L4-render, and pinned esbuild@0.28.2 CI</text>
+
+  <!-- Bar 1: Cloth Bone Matrix Work -->
+  <text x="514" y="370" font-size="11" font-weight="700" fill="#334155">Cloth bone matrix work</text>
+  <text x="940" y="370" text-anchor="end" font-size="11" font-weight="700" fill="#16a34a">-30.6% (identical output)</text>
+  <rect x="514" y="376" width="426" height="14" rx="4" fill="#e2e8f0"/>
+  <rect x="514" y="376" width="296" height="14" rx="4" fill="#3b82f6"/>
+
+  <!-- Bar 2: DOF Scene Matrix Traversals -->
+  <text x="514" y="410" font-size="11" font-weight="700" fill="#334155">DOF scene matrixWorld traversals / frame</text>
+  <text x="940" y="410" text-anchor="end" font-size="11" font-weight="700" fill="#16a34a">2 → 1 (-50%)</text>
+  <rect x="514" y="416" width="426" height="14" rx="4" fill="#e2e8f0"/>
+  <rect x="514" y="416" width="213" height="14" rx="4" fill="#8b5cf6"/>
+
+  <!-- Bar 3: Raw JS Size (esbuild 0.28.2) -->
+  <text x="514" y="450" font-size="11" font-weight="700" fill="#334155">JS payload (esbuild@0.28.2 per-file minify)</text>
+  <text x="940" y="450" text-anchor="end" font-size="11" font-weight="700" fill="#16a34a">-39.61% raw / -31.04% gzip</text>
+  <rect x="514" y="456" width="426" height="14" rx="4" fill="#e2e8f0"/>
+  <rect x="514" y="456" width="257" height="14" rx="4" fill="#f59e0b"/>
+
+  <!-- Bar 4: Android APK Media Strip -->
+  <text x="514" y="490" font-size="11" font-weight="700" fill="#334155">Android APK size (strips 406 iOS fallbacks)</text>
+  <text x="940" y="490" text-anchor="end" font-size="11" font-weight="700" fill="#16a34a">878 MiB → ~646 MB</text>
+  <rect x="514" y="496" width="426" height="10" rx="4" fill="#e2e8f0"/>
+  <rect x="514" y="496" width="314" height="10" rx="4" fill="#10b981"/>
+</svg>
