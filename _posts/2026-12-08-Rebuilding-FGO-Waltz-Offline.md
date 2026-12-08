@@ -72,7 +72,8 @@ flowchart TD
 
 A module table shows what exists, not how the pieces actually stay in sync while you play. Here is what happens from the moment you tap **Tap to Start** until your rank is saved:
 
-```mermaid
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; align-items:center; margin:1.25rem 0;">
+  <div class="mermaid">
 flowchart TD
     START["Mode selects quest (Promenade / Exhibition / Free Play)"] --> PLAY["play(): new Dance(song, chart, skills)"]
     PLAY --> CLK["Master Clock: audio.currentTime"]
@@ -84,7 +85,11 @@ flowchart TD
     DRAW -->|Next frame| CLK
     DRAW -->|Song ends| FINISH["showResults(): grade (C..SSSS), missions, DP"]
     FINISH --> SAVE["save-store.js: stamp savedAt -> localStorage + Android SaveStore"]
-```
+  </div>
+  <figure style="margin:0;">
+    <img src="{{ site.baseurl }}/assets/images/fgo-waltz/game-loop-flow.svg" alt="Detailed inter-relationship of modes, master clock, rhythm engine, 3D render pass, and durable saves" style="width:100%; height:auto; display:block;">
+  </figure>
+</div>
 
 1. **One master clock (`audio.currentTime`).** Every frame in `app.js`'s `requestAnimationFrame(draw)` loop reads `const now = audio.currentTime`. The 3D dancer animation, camera track, cloth physics, note approach rings, Unison cut-ins, and voice cues all sample that same timestamp. If a phone drops frames, visuals skip ahead to match the music instead of drifting out of sync with the chart. The only exception is Master Skill: triggering it pauses the song, runs a dedicated `masterClock` for the free-tapping (`連打`) cut-in, captures the last frame via `stage3d.crossfade.capture()`, and crossfades back when the song resumes.
 2. **Pure rhythm engine (`engine.js`) separated from rendering.** `Dance` holds all gameplay rules: beat/frame judgement offsets, combo, Perfect/Great/Good/Miss counts, Unison gauge (`10,000` points per level), active `mode(time)` (`dance`, `unison`, `return`, `bonus`, or `master`), and active `outfit(time)` (default or Trick dress `1`/`2`/`3` until `trickEnd`). Before calling `dance.update()`, `app.js` holds the judgement clock back by up to `0.22 s` while an active touch is being classified as a tap or directional Trick flick, then subtracts the player's calibrated `inputOffset()`. Because `Dance` has zero DOM or Three.js dependencies, the automated progression verifier can simulate all 89 quest/chart combinations in Node using the exact same code the browser runs.
@@ -149,6 +154,41 @@ So `docs/LLM-DEVELOPMENT-GUIDE.md` set six ground rules:
 4. **Dedicated ports and a device lock.** Each lane served on its own localhost port (`8769`–`8787`) via `WALTZ_TEST_ORIGIN`. The physical Pixel 6a had a `work/DEVICE.lock` file and used a separate `.qa` package so real saves wouldn't get wiped.
 5. **Single integrator (`L0`).** Only `L0` merged to `main` and pushed to `origin`. Every lane wrote a status file (`Done / Evidence / Next / Blocked / Ready to merge`), and any claim that something passed had to point to `evidence/runs/`.
 6. **Original UI first.** No generic HTML widgets. Even new screens (Save Editor, Dressing Room, Update Notice, iOS 16.4 warning) had to reuse recovered sprites, window frames, and game fonts.
+
+### How Opus orchestrated GPT and GLM
+
+Opus did not call GPT or GLM over a live RPC API. Instead, orchestration ran asynchronously through git and markdown files in the repo, with me acting as the relay between sessions. Each round followed the same closed loop:
+
+```mermaid
+sequenceDiagram
+    participant U as Owner (Human)
+    participant O as Claude Opus (L0 Brain / QA)
+    participant G as GPT (Sol / Astra)
+    participant Z as GLM (5.3 / Flash)
+    participant CI as GitHub Actions -> Workers
+
+    U->>O: Report bugs, QA sheets, or next milestone
+    O->>O: Split into disjoint lanes + update KICKOFF-PROMPTS.md
+    O-->>U: Ready-to-paste lane prompts (worktree, port, Done-when)
+    par Parallel isolated worktrees
+        U->>G: Start GPT session (L1 / L2 / L3-iphone / L5e / L4-render)
+        G->>G: Edit owned files, run verifiers, log evidence/runs/
+        G-->>O: Commit lane branch + mark "Ready to merge" in docs/lanes/
+    and
+        U->>Z: Start GLM session (L4 / L5a / L5d / L6 / L7 / L8)
+        Z->>Z: Edit owned files, run sweeps, log evidence/runs/
+        Z-->>O: Commit lane branch + mark "Ready to merge" in docs/lanes/
+    end
+    O->>O: Audit diffs & evidence, resolve hot-file hooks, run 110-test suite
+    alt Suite fails or regression found
+        O-->>U: Hold back branch + write targeted fix prompt for next round
+    else All checks green
+        O->>CI: Merge to main & push
+        CI-->>U: Minify (esbuild), verify contracts, deploy & check live SHA-1
+    end
+```
+
+That setup gave us the benefits of a multi-agent team without letting models step on each other: Opus stayed focused on architecture, contracts, diffs, and regressions (even holding back branches like `L3-back` in round 24 or `L3-lang` in round 19 when the full suite caught a failure), while GPT and GLM worked in parallel on separate worktrees and ports.
 
 ### What the git log and lane files show each model family did
 
