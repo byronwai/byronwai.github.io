@@ -317,24 +317,15 @@ Since the meshes, textures, shader constants, lightmaps, and camera lenses all c
 
 ### Why model shading looks totally different in game vs. viewer mode
 
-Compare the in-dance capture at the top of this post with the standalone viewer capture (`model.fgowaltz.workers.dev`) in Section 1: Mash looks cel-shaded and bright in the game, yet matte and softly shaded in the viewer. Putting both renders of `Ch001_0001` side by side makes the shader difference obvious:
+Compare the in-dance capture at the top of this post with the standalone viewer capture (`model.fgowaltz.workers.dev`) in Section 1: Mash looks cel-shaded and bright in the game, yet matte and softly shaded in the viewer. Putting all three real renders of `Ch001_0001` side by side—the standalone viewer, the in-game Dressing Room (`衣装室`), and live dance gameplay on Android 14—makes each stage of the pipeline obvious:
 
-![Side-by-side visual shading breakdown of Ch001_0001 Mash in the standalone PBR viewer vs. in-game NanoToon with N dot L response curve]({{ site.baseurl }}/assets/images/fgo-waltz/shading-visual-compare.png)
-
-![Comparison of model shading pipelines across In-Game Dance, In-Game Dressing Room, and Standalone Model Viewer]({{ site.baseurl }}/assets/images/fgo-waltz/game-vs-viewer-shading.png)
-
-| Aspect | In-Game (`game.fgowaltz.workers.dev`) | Standalone Viewer (`model.fgowaltz.workers.dev`) |
-|---|---|---|
-| Asset format | Recovered `.fbx` + `toon.json` material catalog | Standard glTF 2.0 `.glb` / `.vrm` |
-| Material / shader | Custom **NanoToon** patched into `MeshToonMaterial` (`character-toon.js`) | Plain `THREE.MeshStandardMaterial` (`roughness: 0.9, metalness: 0`) |
-| Lighting | Per-stage Unity key light + flat ambient or L2 SH sky probe (ignores Three.js scene lights) | Two hardcoded Three.js lights (`HemisphereLight` + `DirectionalLight`) |
-| Extra passes | Extruded outlines, depth prepass, Saber face stencil, eye-light emission, MatCap, reflection cubemaps, HDR bloom + DOF | None (single diffuse PBR pass) |
+![3-way real render breakdown of Ch001_0001 Mash across the standalone PBR viewer, Android 14 Dressing Room (NanoToon without post-processing), and Android 14 live dance gameplay (NanoToon with HDR DOF and bloom)]({{ site.baseurl }}/assets/images/fgo-waltz/shading-visual-compare.png)
 
 1. **Standard PBR glTF vs. custom NanoToon.** The 3D Model Kit (`src/export_kit/characters.py`) exports standard `.glb` and `.vrm` files so they import cleanly into Blender, Unity, Unreal, and VRM tools. Each material is written as a plain `pbrMetallicRoughness` approximation (`metallicFactor: 0.0`, `roughnessFactor: 1.0`) with only the base `_MainTex` texture. All of the real NanoToon parameters (`_MainColor`, `_ShadeColor`, grade masks, rim/specular floats, render queue) are stored verbatim as metadata under `extras.unity`, not compiled into the glTF material.
 2. **The standalone viewer never runs `character-toon.js`.** `src/export_kit/viewer.html` is a self-contained 365-line GLB viewer. Its `buildMaterial()` constructs a default `MeshStandardMaterial` from the glTF PBR fields, stashes `extras.unity` on `material.userData.gltfExtras`, and stops there. It does not load grade maps, MatCaps, reflection cubemaps, or normal maps, and it skips the back-face outline pass, eye-highlight emission overlays, Saber's face stencil, cloth simulation, and HDR post-processing.
 3. **Generic Three.js lights vs. stage lighting profiles.** `viewer.html` drops two fixed lights into the scene: a `HemisphereLight(0xfff4e0, 0x30224a, 1.1)` and a white `DirectionalLight(0xffffff, 1.6)` at `(2, 3, 2)`. That produces smooth, continuous Lambertian shading with dark, un-tinted shadows. Inside the game, whenever a stage is loaded, `characterLighting.setRoom()` switches `roomLighting` on and bypasses Three.js's built-in lighting model altogether, feeding the stage's recovered key-light direction/color and ambient/SH probe into NanoToon's hard shadow step and tinted `toonShade` color.
 
-If you mean the **in-game Dressing Room (`衣装室`, `web/wardrobe.js`)** instead of `model.fgowaltz.workers.dev`, the gap is much smaller: the Dressing Room reuses `dancer.js`'s loader, NanoToon shaders, stage `characterLight` profiles, outlines, stencil masks, and cloth physics. It still looks slightly sharper and less glowy than a live dance, though, because `wardrobe.js` calls `renderer.render(scene, camera)` directly, skipping `stage-postprocess.js` (bloom and depth-of-field) and `stage-shadow.js` (projected floor shadows).
+The middle panel shows the **in-game Dressing Room (`衣装室`, `web/wardrobe.js`)** running the exact same sitting `045_idling01` pose inside `Bnd02_1` on Android 14 (API 34, WebView `113.0.5672.136`). Because `wardrobe.js` reuses `dancer.js`'s loader, NanoToon shaders, stage `characterLight` profiles, outlines, stencil masks, and cloth physics, Mash's character shading already matches gameplay closely. The remaining difference between the middle and right panels comes from post-processing: `wardrobe.js` caps DPR at `1.5` (`618×1372`) and calls `renderer.render(scene, camera)` directly—leaving the piano and window behind her razor-sharp—while live dance mode runs at `918×2038` (`59.7 FPS` on the Android 14 emulator with `EXT_color_buffer_float` and 8-bit stencil active) with `stage-postprocess.js` (3-level DOF blur + HDR bloom) and `stage-shadow.js` (projected floor shadows) turned on.
 
 ---
 
